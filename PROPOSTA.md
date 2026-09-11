@@ -15,9 +15,10 @@ Centralizar os serviços de um restaurante.
 Grandes Restaurantes
 
 ## Impacto Esperado
-Descreva o impacto esperado do projeto em relação ao público alvo
 
-## Papéis de usuário da aplicação
+Satisfação dos clientes
+
+## Papéis ou tipos de usuário da aplicação
 
 - Usuário não logado e todos os usuários
 - Administrador - tem todos os privilegios
