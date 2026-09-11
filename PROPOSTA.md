@@ -1,30 +1,59 @@
-# :checkered_flag: NOME DO PROJETO
+# Sistema de Cardápio Inteligente para Restaurantes
 
-Breve descrição do que o seu projeto faz.
+O sistema serve para criar e personalizar cardápios do restaurante, além de cadastrar receitas para calcular custos de igredientes e a margem de lucro de cada prato.
 
-## :technologist: Membros da equipe
+## Membros da equipe
+**567680** - Victor Farias da Silva / Sistemas de informação
 
-Matrícula, nome e curso dos participantes.
+## Objetivo Geral
+Centralizar os serviços de um restaurante.
 
-## :bulb: Objetivo Geral
-Descrever o objetivo de geral do projeto
+- sistema de cardápio
+- sistema de receitas
 
-## :eyes: Público-Alvo
-Público-alvo do projeto
+## Público-Alvo
+Grandes Restaurantes
 
-## :star2: Impacto Esperado
+## Impacto Esperado
 Descreva o impacto esperado do projeto em relação ao público alvo
 
-## :people_holding_hands: Papéis ou tipos de usuário da aplicação
+## Papéis de usuário da aplicação
 
-Informe aqui os tipos de usuário que irão interagir com a aplicação. Ex: administrador, locador, locatario, usuário não logado.
+- Usuário não logado e todos os usuários
+- Administrador - tem todos os privilegios
+- Moderador - tem privilegios de organização e disponibilidade
+- Cozinheiro - pode visualizar receitas
+- CozinheiroModerador - pode alterar e criar receitas
+- Designer - tem privilegios de organização e estilos
 
-> Tenha em mente que obrigatoriamente a aplicação deve possuir funcionalidades acessíveis a todos os tipos de usuário e outra funcionalidades restritas a certos tipos de usuários.
+## Principais funcionalidades da aplicação
 
-## :triangular_flag_on_post:	 Principais funcionalidades da aplicação
+- todos os usuários podem acessar a página de cardápios do restaurante
+- gerenciar cardápio
+- gerenciar itens
+- gerenciar tags dos itens
+- gerenciar receitas
+- gerenciar igredientes
+- reordenar itens do cardápio
+- filtrar itens do cardápio
+- filtrar itens por tag
+- modificar estilos do cardápio (cores, fontes, imagens)
+- habilitar e desabilitar itens do cardápio
+- calcular a margem de lucro dos itens do menu
+- impressão de cardápios em alta resolução
+- impressão de qrcode dos cardápios online
 
-Descreve ou liste brevemente as principais funcionalidades da aplicação que será desenvolvida. Destaque a funcionalidades que serão acessévies a todos os usuários e aquelas restriras a usuários logados.
+> gerenciar engloba todo o crud
 
-## :spiral_calendar: Entidades ou tabelas do sistema
+## Entidades ou tabelas do sistema
 
-Liste as principais entidades do sistema.
+Usuário`User` com uma coluna de tipo para atribuir papéis
+Cardápio`Menu`
+Item do Cardápio `MenuItem`
+Tabela Associativa `Menu_MenuItem` contendo o preço, posição e categoria do item
+Receita`Recipe`
+Igredientes`Igredients`
+Estilo do cardápio`MenuStyle` para o designer alterar a fonte e as cores
+Tags`Tags`
+
+![diagrama de relacionamentos entre entidades](./docs/erd.png)
