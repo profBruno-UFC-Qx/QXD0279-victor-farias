@@ -1,7 +1,7 @@
 import { In, type FindOptionsRelations } from "typeorm"
 import { AppDataSource } from "../database/data-source.js"
 import { Menu } from "../database/entities/menu.js"
-import { MenuItem } from "../database/entities/menuItems.js"
+import { MenuItem } from "../database/entities/menuItem.js"
 import { MenuToMenuItem } from "../database/entities/menuToMenuItem.js"
 
 export async function getMenus(req: any, res: any) {

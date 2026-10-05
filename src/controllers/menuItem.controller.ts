@@ -1,5 +1,5 @@
 import { AppDataSource } from "../database/data-source.js"
-import { MenuItem } from "../database/entities/menuItems.js"
+import { MenuItem } from "../database/entities/menuItem.js"
 import { Tag } from "../database/entities/tag.js"
 
 export async function getMenuItems(req: any, res: any) {

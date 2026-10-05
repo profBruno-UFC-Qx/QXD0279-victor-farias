@@ -2,7 +2,7 @@ import request from "supertest"
 import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { Menu } from "../src/database/entities/menu.js"
-import { MenuItem } from "../src/database/entities/menuItems.js"
+import { MenuItem } from "../src/database/entities/menuItem.js"
 
 async function getMenu() {
     const repo = AppDataSource.getRepository(Menu)

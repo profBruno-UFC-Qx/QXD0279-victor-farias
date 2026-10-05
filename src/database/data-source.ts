@@ -1,7 +1,7 @@
 import "reflect-metadata"
 import { DataSource } from "typeorm"
 import { User } from "./entities/user.js"
-import { MenuItem } from "./entities/menuItems.js"
+import { MenuItem } from "./entities/menuItem.js"
 import { MenuToMenuItem } from "./entities/menuToMenuItem.js"
 import { Menu } from "./entities/menu.js"
 import { Tag } from "./entities/tag.js"

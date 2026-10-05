@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm"
 import { Menu } from "./menu.js"
-import { MenuItem } from "./menuItems.js"
+import { MenuItem } from "./menuItem.js"
 
 @Entity()
 export class MenuToMenuItem {

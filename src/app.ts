@@ -1,6 +1,6 @@
 import express from "express"
-import userRouter from "./routes/users.router.js"
-import menuItemRouter from "./routes/menuItems.router.js"
+import userRouter from "./routes/user.router.js"
+import menuItemRouter from "./routes/menuItem.router.js"
 import menuRouter from "./routes/menu.router.js"
 import tagRouter from "./routes/tag.router.js"
 
