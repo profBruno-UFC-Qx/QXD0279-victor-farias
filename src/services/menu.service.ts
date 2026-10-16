@@ -7,23 +7,21 @@ import type { Repository } from "typeorm/browser"
 import menuToMenuItemRepository from "../repositories/menuToMenuItem.repository.js"
 
 
-class MenuService {
+export default class MenuService {
 	repository: Repository<Menu> = menuRepository
 	repositoryMenuToMenuItem = menuToMenuItemRepository
 
-	async getMenus(query: { limit: number, skip: number }) {
+	async getMenus(query: { limit: number, skip: number }): Promise<Menu[]> {
 		const menus = await this.repository.find({
 			take: query.limit,
 			skip: query.skip,
 		})
 
-		return { menus: menus }
+		return menus
 	}
 
-	async getMenuById(id: number) {
-		const menu = await this.repository.findOneBy({ id: id })
-
-		if (menu === null) throw Error("Not found")
+	async getMenuById(id: number): Promise<Menu | null> {
+		const menu = await this.repository.findOneBy({ id })
 
 		return menu
 	}
@@ -34,10 +32,10 @@ class MenuService {
 		return menuDB
 	}
 
-	async putMenuById(menu: Menu, id: number) {
+	async putMenuById(id: number, menu: Menu): Promise<Menu | null> {
 		const menuDB = await this.repository.findOneBy({ id: id })
 
-		if (menuDB === null) throw Error("menu not found")
+		if (menuDB === null) return null
 
 		this.repository.merge(menuDB, menu)
 
@@ -46,10 +44,10 @@ class MenuService {
 		return updatedmenu
 	}
 
-	async patchMenuById(menu: Menu, id: number) {
+	async patchMenuById(id: number, menu: any): Promise<Menu | null> {
 		const menuDB = await this.repository.findOneBy({ id: id })
 
-		if (menuDB === null) throw Error("menu not found")
+		if (menuDB === null) return null
 
 		this.repository.merge(menuDB, menu)
 
@@ -58,17 +56,17 @@ class MenuService {
 		return updatedmenu
 	}
 
-	async deleteMenuById(id: number) {
+	async deleteMenuById(id: number): Promise<boolean> {
 		const result = await this.repository.delete({ id })
 
-		return result.affected
+		return result.affected !== 0
 	}
 
 	async postMenuItemToMenu(menuId: number, menuItems: MenuItem[]) {
 		try {
 			const menu = await this.repository.findOneBy({ id: menuId })
 
-			if (!menu) throw Error("not found")
+			if (!menu) return null
 
 			if (!menuItems || menuItems.length === 0)  throw Error("no itens")
 
