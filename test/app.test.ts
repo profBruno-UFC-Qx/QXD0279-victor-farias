@@ -44,7 +44,7 @@ describe("GET /users", function () {
 
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
-        expect(response.body.message).toEqual(0)
+        expect(response.body).toEqual({ users: []})
     })
 })
 

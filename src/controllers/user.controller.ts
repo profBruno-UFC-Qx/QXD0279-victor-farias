@@ -1,22 +1,73 @@
-import { AppDataSource } from "../database/data-source.js"
 import { User } from "../database/entities/user.js"
+import UserService from "../services/user.service.js"
+
+const userService = new UserService()
 
 export async function getUsers(req: any, res: any) {
-    try {
-        const userRepo = AppDataSource.getRepository(User)
-        const user = new User()
-        user.firstName = "ado"
-        user.lastName = "lado"
-        user.age = 11
+    const users = await userService.getUsers(req.query)
 
-        await userRepo.save(user)
-    } catch (e) {
-        console.log(e)
-    }
-
-    res.send({ message: 0 })
+    return res.json({ users })
 }
 
-export async function addUser(req: any, res: any) {
-    res.send({ message: "adicionado" })
+export async function getUserById(req: any, res: any) {
+    try {
+        const user = await userService.getUserById(req.params.id)
+
+        if (user === null) return res.status(404).json({ message: "User not found" })
+
+        return res.json(user)
+    } catch (e) {
+        console.log(e)
+        return res.status(500).json("Internal Server Error")
+    }
+}
+
+export async function postUser(req: any, res: any) {
+    const user = new User()
+    user.firstName = req.body.firstName
+    user.lastName = req.body.lastName
+    user.age = req.body.age
+
+    const userDB = await userService.postUser(user)
+
+    return res.status(201).json(userDB)
+}
+
+export async function putUserById(req: any, res: any) {
+    try {        
+        const user = await userService.putUserById(req.params.id, req.body)
+        
+        if (user === null) return res.status(404).send({ message: "user not found" })
+
+        return res.json(user)
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
+}
+
+export async function patchUserById(req: any, res: any) {
+    try {
+        const user = await userService.patchUserById(req.params.id, req.body)
+
+        if (user === null) return res.status(404).send({ message: "user not found" })
+
+        return res.json(user)
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
+}
+
+export async function deleteUserById(req: any, res: any) {
+    try {
+        const result = await userService.deleteUserById(req.params.id)
+
+        if (result) return res.status(404).json({ message: "user not found" })
+
+        return res.json({ message: "User deleted" })
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
 }
