@@ -75,7 +75,7 @@ export async function postMenuItemToMenu(req: any, res: any) {
     try {
         const menu = await menuService.postMenuItemToMenu(req.params.id, req.body.menuItems)
 
-        if (!menu) return res.status(404).send({ message: "Menu not found." })
+        if (menu === null) return res.status(404).send({ message: "Menu not found." })
         
         return res.status(201).json(menu)
     } catch (e) {

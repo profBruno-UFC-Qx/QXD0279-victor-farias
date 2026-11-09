@@ -15,13 +15,14 @@ export default class MenuService {
 		const menus = await this.repository.find({
 			take: query.limit,
 			skip: query.skip,
+			relations: {menuToMenuItems: {menuItem:true}}
 		})
 
 		return menus
 	}
 
 	async getMenuById(id: number): Promise<Menu | null> {
-		const menu = await this.repository.findOneBy({ id })
+		const menu = await this.repository.findOne({where: { id }, relations: {menuToMenuItems: {menuItem: true}}})
 
 		return menu
 	}

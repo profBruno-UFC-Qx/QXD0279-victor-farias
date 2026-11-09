@@ -11,4 +11,5 @@ try {
 
 app.listen(PORT, () => {
     console.log("ligou!")
+    console.log(`http://127.0.0.1:${PORT}`)
 })
