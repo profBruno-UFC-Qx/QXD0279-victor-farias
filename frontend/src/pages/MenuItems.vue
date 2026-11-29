@@ -53,6 +53,7 @@
       :loading="isSubmitting"
       :menu-item="selectedMenuItem"
       :available-tags="tags"
+      :available-categories="categories"
       @submit="saveMenuItem"
     />
   </q-page>
@@ -71,6 +72,10 @@ import {
   type MenuItem,
   type MenuItemPayload
 } from "@/services/menuItem.service";
+import {
+  categoryService,
+  type Category
+} from "@/services/category.service";
 import { tagService, type Tag } from "@/services/tag.service";
 
 const quasar = useQuasar();
@@ -80,6 +85,7 @@ const pageSize = 6;
 
 const menuItems = ref<MenuItem[]>([]);
 const tags = ref<Tag[]>([]);
+const categories = ref<Category[]>([]);
 const loading = ref(true);
 const page = ref(1);
 const hasNextPage = ref(false);
@@ -104,6 +110,16 @@ async function fetchTags() {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Erro ao buscar tags";
+    quasar.notify({ type: "negative", message });
+  }
+}
+
+async function fetchCategories() {
+  try {
+    categories.value = await categoryService.getCategories();
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Erro ao buscar categorias";
     quasar.notify({ type: "negative", message });
   }
 }
@@ -201,5 +217,6 @@ function deleteMenuItem(menuItem: MenuItem) {
 onMounted(() => {
   fetchMenuItems();
   fetchTags();
+  fetchCategories();
 });
 </script>

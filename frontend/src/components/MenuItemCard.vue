@@ -6,6 +6,9 @@
 
     <q-item-section>
       <q-item-label>{{ menuItem.name }}</q-item-label>
+      <q-item-label v-if="menuItem.category" caption>
+        {{ menuItem.category.name }}
+      </q-item-label>
       <q-item-label caption lines="1">
         {{ menuItem.description || "Sem descrição" }}
       </q-item-label>

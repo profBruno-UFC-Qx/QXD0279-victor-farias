@@ -10,6 +10,9 @@ export class MenuToMenuItem {
     @Column()
     price!: number
 
+    @Column({ type: "int", default: 0 })
+    position!: number
+
     @ManyToOne("MenuItem", (menuItem: MenuItem) => menuItem.menuToMenuItems)
     menuItem: MenuItem
 

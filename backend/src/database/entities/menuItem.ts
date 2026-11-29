@@ -1,6 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToMany, JoinTable } from "typeorm"
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToMany, ManyToOne, JoinTable } from "typeorm"
 import { MenuToMenuItem } from "./menuToMenuItem.js"
 import { Tag } from "./tag.js"
+import { Category } from "./category.js"
 
 @Entity()
 export class MenuItem {
@@ -22,4 +23,10 @@ export class MenuItem {
     @ManyToMany(() => Tag)
     @JoinTable()
     tags!: Tag[]
+
+    @ManyToOne(() => Category, (category) => category.menuItems, {
+        nullable: true,
+        onDelete: "SET NULL",
+    })
+    category!: Category | null
 }

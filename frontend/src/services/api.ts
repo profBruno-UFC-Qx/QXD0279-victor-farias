@@ -19,6 +19,9 @@ export const API_ENDPOINTS = {
     byId(id: number | string) {
       return `/menus/${id}`;
     },
+    reorder(menuId: number | string) {
+      return `/menus/${menuId}/reorder`;
+    },
     items(menuId: number | string) {
       return `/menus/${menuId}/items`;
     },
@@ -30,6 +33,19 @@ export const API_ENDPOINTS = {
     base: "/tags",
     byId(id: number | string) {
       return `/tags/${id}`;
+    }
+  },
+  categories: {
+    base: "/categories",
+    reorder: "/categories/reorder",
+    byId(id: number | string) {
+      return `/categories/${id}`;
+    }
+  },
+  menuStyles: {
+    base: "/menuStyles",
+    byId(id: number | string) {
+      return `/menuStyles/${id}`;
     }
   }
 } as const;

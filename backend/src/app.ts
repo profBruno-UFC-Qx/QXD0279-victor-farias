@@ -4,6 +4,8 @@ import menuItemRouter from "./routes/menuItem.router.js"
 import menuRouter from "./routes/menu.router.js"
 import tagRouter from "./routes/tag.router.js"
 import tokenRouter from "./routes/token.router.js"
+import categoryRouter from "./routes/category.router.js"
+import menuStyleRouter from "./routes/menuStyle.router.js"
 import cors from "cors"
 
 const app = express()
@@ -22,6 +24,8 @@ app.use("/users", userRouter)
 app.use("/menuItems", menuItemRouter)
 app.use("/menus", menuRouter)
 app.use("/tags", tagRouter)
+app.use("/categories", categoryRouter)
+app.use("/menuStyles", menuStyleRouter)
 app.use("/token", tokenRouter)
 
 export default app

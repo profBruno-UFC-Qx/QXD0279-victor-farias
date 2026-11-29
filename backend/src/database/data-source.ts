@@ -5,6 +5,8 @@ import { MenuItem } from "./entities/menuItem.js"
 import { MenuToMenuItem } from "./entities/menuToMenuItem.js"
 import { Menu } from "./entities/menu.js"
 import { Tag } from "./entities/tag.js"
+import { Category } from "./entities/category.js"
+import { MenuStyle } from "./entities/menuStyle.js"
 
 const isTest = process.env.NODE_ENV === "test"
 
@@ -14,7 +16,7 @@ export const AppDataSource = new DataSource({
     dropSchema: isTest,
     synchronize: true,
     logging: false,
-    entities: [User, MenuToMenuItem, MenuItem, Menu, Tag],
+    entities: [User, MenuToMenuItem, MenuItem, Menu, Tag, Category, MenuStyle],
     migrations: [],
     subscribers: [],
 })

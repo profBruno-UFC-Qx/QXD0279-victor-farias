@@ -89,6 +89,7 @@ describe("POST /menuItems", function () {
             description: "test",
             price: 2,
             tags: [],
+            category: null,
         })
     })
 
@@ -107,6 +108,7 @@ describe("POST /menuItems", function () {
                     description: "test",
                     price: 2,
                     tags: [],
+                    category: null,
                 },
             ],
         })
@@ -139,6 +141,7 @@ describe("PATCH /menuItems/:id", function () {
             description: "test",
             price: 5,
             tags: [],
+            category: null,
         })
 
         expect(responseGet.status).toEqual(200)
@@ -149,6 +152,7 @@ describe("PATCH /menuItems/:id", function () {
             description: "test",
             price: 5,
             tags: [],
+            category: null,
         })
     })
 })

@@ -1,6 +1,13 @@
 <template>
   <q-card bordered class="shadow-2">
-    <q-card-section class="bg-primary text-white">
+    <q-card-section
+      class="bg-primary text-white"
+      :style="
+        menu.menuStyle
+          ? { backgroundColor: menu.menuStyle.primaryColor }
+          : undefined
+      "
+    >
       <div class="text-h6">{{ menu.name }}</div>
       <div class="text-subtitle2">{{ menu.menu_date }}</div>
     </q-card-section>

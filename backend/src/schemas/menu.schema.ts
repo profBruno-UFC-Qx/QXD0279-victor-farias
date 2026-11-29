@@ -5,3 +5,7 @@ const Menu = z.object({
     name: z.string(),
     menu_date: z.date(),
 })
+
+export const reorderMenuSchema = z.object({
+    itemIds: z.array(z.number().int().positive()).min(1),
+})

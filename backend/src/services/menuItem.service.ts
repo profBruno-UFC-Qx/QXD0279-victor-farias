@@ -5,9 +5,12 @@ import type { Repository } from "typeorm/browser"
 export default class MenuItemService {
     repository: Repository<MenuItem> = menuItemRepository
 
-    async getMenuItems(query: { limit: number; skip: number }): Promise<MenuItem[]> {
+    async getMenuItems(query: { limit?: number; skip?: number; categoryId?: number }): Promise<MenuItem[]> {
+        const where = query.categoryId ? { category: { id: Number(query.categoryId) } } : undefined
+
         const menuItems = await this.repository.find({
-            relations: { tags: true },
+            where,
+            relations: { tags: true, category: true },
             take: query.limit,
             skip: query.skip,
         })
@@ -18,7 +21,7 @@ export default class MenuItemService {
     async getMenuItemById(id: number): Promise<MenuItem | null> {
         const menuItem = await this.repository.findOne({
             where: { id },
-            relations: { tags: true },
+            relations: { tags: true, category: true },
         })
 
         if (menuItem === null) return null
@@ -47,7 +50,7 @@ export default class MenuItemService {
     async patchMenuItemById(id: number, menuItem: any): Promise<MenuItem | null> {
         const menuItemDB = await this.repository.findOne({
             where: { id },
-            relations: { tags: true },
+            relations: { tags: true, category: true },
         })
 
         if (menuItemDB === null) return null
@@ -61,8 +64,8 @@ export default class MenuItemService {
 
     async deleteMenuItemById(id: number): Promise<boolean> {
         const menuItemDB = await this.repository.findOneBy({ id })
-        if (menuItemDB) return false
-        const result = await this.repository.remove(menuItemDB)
+        if (!menuItemDB) return false
+        await this.repository.remove(menuItemDB)
 
         return true
     }

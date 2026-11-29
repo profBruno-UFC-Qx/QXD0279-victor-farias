@@ -1,15 +1,19 @@
 import { API_ENDPOINTS, apiRequest } from "./api";
+import type { Category } from "./category.service";
+import type { MenuStyle } from "./menuStyle.service";
 
 export interface MenuItem {
   id: number;
   name: string;
   description?: string;
   price?: number;
+  category?: Category | null;
 }
 
 export interface MenuToMenuItem {
   id: number;
   price: number;
+  position: number;
   menuItem: MenuItem;
 }
 
@@ -18,11 +22,18 @@ export interface Menu {
   name: string;
   menu_date: string;
   menuToMenuItems?: MenuToMenuItem[];
+  menuStyle?: MenuStyle | null;
 }
 
 export interface MenuPayload {
   name: string;
   menu_date: string;
+  menuStyleId?: number | null;
+}
+
+export interface AddMenuItemPayload {
+  id: number;
+  price: number;
 }
 
 interface MenusResponse {
@@ -71,10 +82,43 @@ export async function updateMenu(
   });
 }
 
+export async function patchMenu(
+  id: number,
+  payload: Partial<MenuPayload>
+): Promise<Menu> {
+  return await apiRequest<Menu>(API_ENDPOINTS.menus.byId(id), {
+    method: "PATCH",
+    body: payload,
+    errorMessage: "Erro ao atualizar cardápio"
+  });
+}
+
 export async function deleteMenu(id: number): Promise<void> {
   await apiRequest<{ message: string }>(API_ENDPOINTS.menus.byId(id), {
     method: "DELETE",
     errorMessage: "Erro ao excluir cardápio"
+  });
+}
+
+export async function addItemsToMenu(
+  menuId: number,
+  menuItems: AddMenuItemPayload[]
+): Promise<MenuToMenuItem[]> {
+  return await apiRequest<MenuToMenuItem[]>(API_ENDPOINTS.menus.items(menuId), {
+    method: "POST",
+    body: { menuItems },
+    errorMessage: "Erro ao adicionar item ao cardápio"
+  });
+}
+
+export async function reorderMenuItems(
+  menuId: number,
+  itemIds: number[]
+): Promise<Menu> {
+  return await apiRequest<Menu>(API_ENDPOINTS.menus.reorder(menuId), {
+    method: "PATCH",
+    body: { itemIds },
+    errorMessage: "Erro ao reordenar itens do cardápio"
   });
 }
 
@@ -83,5 +127,8 @@ export const menuService = {
   getMenuById,
   createMenu,
   updateMenu,
-  deleteMenu
+  patchMenu,
+  deleteMenu,
+  addItemsToMenu,
+  reorderMenuItems
 };

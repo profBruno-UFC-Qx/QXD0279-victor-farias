@@ -79,6 +79,8 @@ describe("POST /menus", function () {
             id: 1,
             name: "test",
             menu_date: "2020-05-02",
+            menuToMenuItems: [],
+            menuStyle: null,
         })
     })
 
@@ -95,6 +97,8 @@ describe("POST /menus", function () {
                     id: 1,
                     name: "test",
                     menu_date: "2020-05-02",
+                    menuToMenuItems: [],
+                    menuStyle: null,
                 },
             ],
         })
@@ -133,6 +137,8 @@ describe("PATCH /menus/:id", function () {
             id: 1,
             name: "testa",
             menu_date: "2020-05-02",
+            menuToMenuItems: [],
+            menuStyle: null,
         })
     })
 })
@@ -165,7 +171,81 @@ describe("POST /menus/:id/items", function () {
                     tags: [],
                 },
                 price: 5,
+                position: 0,
             },
         ])
+    })
+})
+
+describe("PATCH /menus/:id/reorder", function () {
+    it("reorders MenuToMenuItem records and persists order on GET /menus/:id", async function () {
+        await getMenu()
+        const item1 = await getMenuItem()
+        const item2 = await getMenuItem()
+        const item3 = await getMenuItem()
+
+        const added = await request(app)
+            .post("/menus/1/items")
+            .send({
+                menuItems: [
+                    { id: item1.id, price: 10 },
+                    { id: item2.id, price: 20 },
+                    { id: item3.id, price: 30 },
+                ],
+            })
+
+        expect(added.status).toEqual(201)
+        const [mtm1, mtm2, mtm3] = added.body
+
+        const reorderResponse = await request(app)
+            .patch("/menus/1/reorder")
+            .send({ itemIds: [mtm3.id, mtm1.id, mtm2.id] })
+
+        expect(reorderResponse.status).toEqual(200)
+        expect(reorderResponse.body.menuToMenuItems.map((i: any) => i.id)).toEqual([
+            mtm3.id,
+            mtm1.id,
+            mtm2.id,
+        ])
+        expect(reorderResponse.body.menuToMenuItems.map((i: any) => i.position)).toEqual([0, 1, 2])
+
+        const getResponse = await request(app).get("/menus/1")
+        expect(getResponse.status).toEqual(200)
+        expect(getResponse.body.menuToMenuItems.map((i: any) => i.id)).toEqual([
+            mtm3.id,
+            mtm1.id,
+            mtm2.id,
+        ])
+    })
+
+    it("returns 404 when menu does not exist", async function () {
+        const response = await request(app)
+            .patch("/menus/999/reorder")
+            .send({ itemIds: [1] })
+
+        expect(response.status).toEqual(404)
+    })
+
+    it("returns 400 when itemIds do not belong to the menu", async function () {
+        await getMenu()
+        const response = await request(app)
+            .patch("/menus/1/reorder")
+            .send({ itemIds: [999] })
+
+        expect(response.status).toEqual(400)
+    })
+
+    it("returns 400 when itemIds contains duplicates", async function () {
+        await getMenu()
+        const item1 = await getMenuItem()
+        const added = await request(app)
+            .post("/menus/1/items")
+            .send({ menuItems: [{ id: item1.id, price: 10 }] })
+
+        const response = await request(app)
+            .patch("/menus/1/reorder")
+            .send({ itemIds: [added.body[0].id, added.body[0].id] })
+
+        expect(response.status).toEqual(400)
     })
 })

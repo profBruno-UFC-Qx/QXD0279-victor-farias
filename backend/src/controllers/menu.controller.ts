@@ -1,4 +1,5 @@
 import { Menu } from "../database/entities/menu.js"
+import { MenuStyle } from "../database/entities/menuStyle.js"
 import MenuService from "../services/menu.service.js"
 
 const menuService = new MenuService()
@@ -27,6 +28,12 @@ export async function postMenu(req: any, res: any) {
     menu.name = req.body.name
     menu.menu_date = req.body.menu_date
 
+    if (req.body.menuStyleId !== undefined) {
+        menu.menuStyle = req.body.menuStyleId
+            ? ({ id: Number(req.body.menuStyleId) } as MenuStyle)
+            : null
+    }
+
     const menuDB = await menuService.postMenu(menu)
 
     return res.status(201).json(menuDB)
@@ -34,7 +41,16 @@ export async function postMenu(req: any, res: any) {
 
 export async function putMenuById(req: any, res: any) {
     try {
-        const menu = await menuService.putMenuById(req.params.id, req.body)
+        const payload = { ...req.body }
+
+        if (payload.menuStyleId !== undefined) {
+            payload.menuStyle = payload.menuStyleId
+                ? ({ id: Number(payload.menuStyleId) } as MenuStyle)
+                : null
+            delete payload.menuStyleId
+        }
+
+        const menu = await menuService.putMenuById(req.params.id, payload)
 
         if (menu === null) return res.status(404).send({ message: "menu not found" })
 
@@ -47,7 +63,16 @@ export async function putMenuById(req: any, res: any) {
 
 export async function patchMenuById(req: any, res: any) {
     try {
-        const menu = await menuService.patchMenuById(req.params.id, req.body)
+        const payload = { ...req.body }
+
+        if (payload.menuStyleId !== undefined) {
+            payload.menuStyle = payload.menuStyleId
+                ? ({ id: Number(payload.menuStyleId) } as MenuStyle)
+                : null
+            delete payload.menuStyleId
+        }
+
+        const menu = await menuService.patchMenuById(req.params.id, payload)
 
         if (menu === null) return res.status(404).send({ message: "menu not found" })
 
@@ -88,4 +113,23 @@ export async function getMenuItemFromMenu(req: any, res: any) {
     const menu = await menuService.getMenuItemFromMenu(req.params.id)
 
     return res.status(200).json({ menu })
+}
+
+export async function reorderMenuItems(req: any, res: any) {
+    try {
+        const result = await menuService.reorderMenuItems(Number(req.params.id), req.body.itemIds)
+
+        if (result.status === "not_found") {
+            return res.status(404).json({ message: "Menu not found" })
+        }
+
+        if (result.status === "invalid_items") {
+            return res.status(400).json({ message: result.message })
+        }
+
+        return res.status(200).json(result.menu)
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
 }

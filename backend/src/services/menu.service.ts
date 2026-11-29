@@ -1,4 +1,5 @@
 import { In, type FindOptionsRelations } from "typeorm"
+import { AppDataSource } from "../database/data-source.js"
 import { Menu } from "../database/entities/menu.js"
 import { MenuItem } from "../database/entities/menuItem.js"
 import { MenuToMenuItem } from "../database/entities/menuToMenuItem.js"
@@ -14,7 +15,8 @@ export default class MenuService {
         const menus = await this.repository.find({
             take: query.limit,
             skip: query.skip,
-            relations: { menuToMenuItems: { menuItem: true } },
+            relations: { menuToMenuItems: { menuItem: { category: true } }, menuStyle: true },
+            order: { menuToMenuItems: { position: "ASC" } },
         })
 
         return menus
@@ -23,7 +25,8 @@ export default class MenuService {
     async getMenuById(id: number): Promise<Menu | null> {
         const menu = await this.repository.findOne({
             where: { id },
-            relations: { menuToMenuItems: { menuItem: true } },
+            relations: { menuToMenuItems: { menuItem: { category: true } }, menuStyle: true },
+            order: { menuToMenuItems: { position: "ASC" } },
         })
 
         return menu
@@ -73,10 +76,18 @@ export default class MenuService {
 
             if (!menuItems || menuItems.length === 0) throw Error("no itens")
 
-            const menuItemsP = menuItems.map((el: any) => {
+            const existingItems = await this.repositoryMenuToMenuItem.find({
+                where: { menu: { id: menuId } },
+                order: { position: "DESC" },
+                take: 1,
+            })
+            const startPosition = existingItems.length > 0 ? existingItems[0]!.position + 1 : 0
+
+            const menuItemsP = menuItems.map((el: any, index: number) => {
                 const menuToMenuItem = new MenuToMenuItem()
 
                 menuToMenuItem.price = el.price
+                menuToMenuItem.position = startPosition + index
                 menuToMenuItem.menu = menu
                 menuToMenuItem.menuItem = { id: Number(el.id) } as MenuItem
 
@@ -105,8 +116,64 @@ export default class MenuService {
         const menu = this.repository.findOne({
             where: { id },
             relations: { menuToMenuItems: true },
+            order: { menuToMenuItems: { position: "ASC" } },
         })
 
         return menu
+    }
+
+    async reorderMenuItems(
+        menuId: number,
+        itemIds: number[]
+    ): Promise<
+        | { status: "not_found" }
+        | { status: "invalid_items"; message: string }
+        | { status: "ok"; menu: Menu }
+    > {
+        const menu = await this.repository.findOne({
+            where: { id: menuId },
+            relations: { menuToMenuItems: true },
+            order: { menuToMenuItems: { position: "ASC" } },
+        })
+
+        if (!menu) return { status: "not_found" }
+
+        const uniqueIds = new Set(itemIds)
+        if (uniqueIds.size !== itemIds.length) {
+            return { status: "invalid_items", message: "itemIds must not contain duplicates" }
+        }
+
+        const itemMap = new Map(menu.menuToMenuItems.map((item) => [item.id, item]))
+        const invalidIds = itemIds.filter((id) => !itemMap.has(id))
+
+        if (invalidIds.length > 0) {
+            return {
+                status: "invalid_items",
+                message: `Items not found in menu ${menuId}: ${invalidIds.join(", ")}`,
+            }
+        }
+
+        const updatedItems: MenuToMenuItem[] = []
+        itemIds.forEach((id, index) => {
+            const item = itemMap.get(id)!
+            item.position = index
+            updatedItems.push(item)
+        })
+
+        let nextPosition = itemIds.length
+        for (const item of menu.menuToMenuItems) {
+            if (!uniqueIds.has(item.id)) {
+                item.position = nextPosition++
+                updatedItems.push(item)
+            }
+        }
+
+        await AppDataSource.transaction(async (manager) => {
+            await manager.save(MenuToMenuItem, updatedItems)
+        })
+
+        const updatedMenu = (await this.getMenuById(menuId))!
+
+        return { status: "ok", menu: updatedMenu }
     }
 }
