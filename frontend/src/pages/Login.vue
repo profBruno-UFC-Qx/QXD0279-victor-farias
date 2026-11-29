@@ -6,7 +6,7 @@
         src="~@/assets/quasar-logo-vertical.svg"
         style="width: 200px; height: 200px"
       />
-      <q-form class="q-ma-md column q-gutter-y-md">
+      <q-form class="q-ma-md column q-gutter-y-md" @submit="onSubmit">
         <q-input
           filled
           type="text"
@@ -24,6 +24,7 @@
           type="submit"
           color="primary"
           class="full-width"
+          :loading="loading"
         />
       </q-form>
     </div>
@@ -32,7 +33,44 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
+
+const quasar = useQuasar()
 
 const username = ref('')
 const password = ref('')
+const loading = ref(false)
+
+const router = useRouter()
+
+async function onSubmit() {
+  loading.value = true
+
+  try {
+    const response = await fetch('http://localhost:3000/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: username.value,
+        password: password.value
+      })
+    })
+
+    const data = await response.json()
+
+    if (response.ok) {
+      localStorage.setItem('token', data.token)
+      router.push('/admin/menus')
+    } else {
+      quasar.notify('Usuário ou senha inválidos')
+    }
+  } catch (e) {
+    console.log(e)
+  } finally {
+    loading.value = false
+  }
+}
 </script>

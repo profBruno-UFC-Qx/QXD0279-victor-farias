@@ -1,59 +1,68 @@
 import { User } from "../database/entities/user.js"
 import userRepository from "../repositories/user.repository.js"
+import bcrypt from "bcrypt"
 import type { Repository } from "typeorm/browser"
 
-
 export default class UserService {
-	repository: Repository<User> = userRepository
+    repository: Repository<User> = userRepository
 
-	async getUsers(query: { limit: number, skip: number }): Promise<User[]> {
-		const users = await this.repository.find({
-			take: query.limit,
-			skip: query.skip,
-		})
+    async getUsers(query: { limit: number; skip: number }): Promise<User[]> {
+        const users = await this.repository.find({
+            take: query.limit,
+            skip: query.skip,
+        })
 
-		return users
-	}
+        return users
+    }
 
-	async getUserById(id: number): Promise<User | null> {
-		const user = await this.repository.findOneBy({ id })
+    async getUserById(id: number): Promise<User | null> {
+        const user = await this.repository.findOneBy({ id })
 
-		return user
-	}
+        return user
+    }
 
-	async postUser(user: User) {
-		const userDB = await this.repository.save(user)
+    async getUserByUsernameWithPassword(username: string): Promise<User | null> {
+        const user = await this.repository.findOne({
+            where: { username: username },
+            select: { id: true, username: true, password: true },
+        })
+        return user
+    }
 
-		return userDB
-	}
+    async postUser(user: User) {
+        user.password = await bcrypt.hash(user.password, 10)
+        const userDB = await this.repository.save(user)
+        const { password, ...userPublic } = userDB
+        return userPublic
+    }
 
-	async putUserById(id: number, user: User): Promise<User | null> {
-		const userDB = await this.repository.findOneBy({ id })
+    async putUserById(id: number, user: User): Promise<User | null> {
+        const userDB = await this.repository.findOneBy({ id })
 
-		if (userDB === null) return null
+        if (userDB === null) return null
 
-		this.repository.merge(userDB, user)
+        this.repository.merge(userDB, user)
 
-		const updateduser = await this.repository.save(userDB)
+        const updateduser = await this.repository.save(userDB)
 
-		return updateduser
-	}
+        return updateduser
+    }
 
-	async patchUserById(id: number, user: any): Promise<User | null> {
-		const userDB = await this.repository.findOneBy({ id: id })
+    async patchUserById(id: number, user: any): Promise<User | null> {
+        const userDB = await this.repository.findOneBy({ id: id })
 
-		if (userDB === null) return null
+        if (userDB === null) return null
 
-		this.repository.merge(userDB, user)
+        this.repository.merge(userDB, user)
 
-		const updateduser = await this.repository.save(userDB)
+        const updateduser = await this.repository.save(userDB)
 
-		return updateduser
-	}
+        return updateduser
+    }
 
-	async deleteUserById(id: number): Promise<boolean> {
-		const result = await this.repository.delete({ id })
+    async deleteUserById(id: number): Promise<boolean> {
+        const result = await this.repository.delete({ id })
 
-		return result.affected !== 0
-	}
+        return result.affected !== 0
+    }
 }

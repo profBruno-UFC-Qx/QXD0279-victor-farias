@@ -45,7 +45,7 @@ export async function postMenuItem(req: any, res: any) {
 export async function putMenuItemById(req: any, res: any) {
     try {
         let tagIds: Tag[] = []
-        
+
         if (req.body.tags) {
             tagIds = req.body.tags.map((id: any) => ({ id })) as Tag[]
         }
@@ -54,7 +54,7 @@ export async function putMenuItemById(req: any, res: any) {
             name: req.body.name,
             description: req.body.description,
             price: req.body.price,
-            tags: tagIds
+            tags: tagIds,
         } as MenuItem)
 
         if (menuItem === null) return res.status(404).send({ message: "MenuItem not found" })
@@ -69,7 +69,7 @@ export async function putMenuItemById(req: any, res: any) {
 export async function patchMenuItemById(req: any, res: any) {
     try {
         const menuItem = await menuItemService.patchMenuItemById(req.params.id, req.body)
-        
+
         if (menuItem === null) return res.status(404).send({ message: "MenuItem not found" })
 
         return res.json(menuItem)

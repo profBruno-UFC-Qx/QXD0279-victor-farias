@@ -44,7 +44,7 @@ describe("GET /users", function () {
 
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
-        expect(response.body).toEqual({ users: []})
+        expect(response.body).toEqual({ users: [] })
     })
 })
 
@@ -88,7 +88,7 @@ describe("POST /menuItems", function () {
             name: "test",
             description: "test",
             price: 2,
-            tags: []
+            tags: [],
         })
     })
 
@@ -138,7 +138,7 @@ describe("PATCH /menuItems/:id", function () {
             name: "test",
             description: "test",
             price: 5,
-            tags: []
+            tags: [],
         })
 
         expect(responseGet.status).toEqual(200)
@@ -148,7 +148,7 @@ describe("PATCH /menuItems/:id", function () {
             name: "test",
             description: "test",
             price: 5,
-            tags: []
+            tags: [],
         })
     })
 })

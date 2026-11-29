@@ -2,64 +2,66 @@ import { MenuItem } from "../database/entities/menuItem.js"
 import menuItemRepository from "../repositories/menuItem.repository.js"
 import type { Repository } from "typeorm/browser"
 
-
 export default class MenuItemService {
-	repository: Repository<MenuItem> = menuItemRepository
+    repository: Repository<MenuItem> = menuItemRepository
 
-	async getMenuItems(query: { limit: number, skip: number }): Promise<MenuItem[]> {
-		const menuItems = await this.repository.find({
-			relations: { tags: true },
-			take: query.limit,
-			skip: query.skip,
-		})
+    async getMenuItems(query: { limit: number; skip: number }): Promise<MenuItem[]> {
+        const menuItems = await this.repository.find({
+            relations: { tags: true },
+            take: query.limit,
+            skip: query.skip,
+        })
 
-		return menuItems
-	}
+        return menuItems
+    }
 
-	async getMenuItemById(id: number): Promise<MenuItem | null> {
-		const menuItem = await this.repository.findOne({
+    async getMenuItemById(id: number): Promise<MenuItem | null> {
+        const menuItem = await this.repository.findOne({
             where: { id },
             relations: { tags: true },
         })
-		
-		if (menuItem === null) return null
 
-		return menuItem
-	}
+        if (menuItem === null) return null
 
-	async postMenuItem(menuItem: MenuItem) {
-		const menuItemDB = await this.repository.save(menuItem)
+        return menuItem
+    }
 
-		return menuItemDB
-	}
-// aqui
-	async putMenuItemById(id: number, menuItem: MenuItem): Promise<MenuItem | null> {
-		const menuItemDB = await this.repository.findOneBy({ id: id })
+    async postMenuItem(menuItem: MenuItem) {
+        const menuItemDB = await this.repository.save(menuItem)
 
-		if (menuItemDB === null) return null
+        return menuItemDB
+    }
+    // aqui
+    async putMenuItemById(id: number, menuItem: MenuItem): Promise<MenuItem | null> {
+        const menuItemDB = await this.repository.findOneBy({ id: id })
 
-		this.repository.merge(menuItemDB, menuItem)
+        if (menuItemDB === null) return null
 
-		const updatedmenuItem = await this.repository.save(menuItemDB)
+        this.repository.merge(menuItemDB, menuItem)
 
-		return updatedmenuItem
-	}
+        const updatedmenuItem = await this.repository.save(menuItemDB)
 
-	async patchMenuItemById(id: number, menuItem: any): Promise<MenuItem | null> {
-		const menuItemDB = await this.repository.findOne({where: { id }, relations: {tags: true}})
+        return updatedmenuItem
+    }
 
-		if (menuItemDB === null) return null
+    async patchMenuItemById(id: number, menuItem: any): Promise<MenuItem | null> {
+        const menuItemDB = await this.repository.findOne({
+            where: { id },
+            relations: { tags: true },
+        })
 
-		this.repository.merge(menuItemDB, menuItem)
+        if (menuItemDB === null) return null
 
-		const updatedmenuItem = await this.repository.save(menuItemDB)
+        this.repository.merge(menuItemDB, menuItem)
 
-		return updatedmenuItem
-	}
+        const updatedmenuItem = await this.repository.save(menuItemDB)
 
-	async deleteMenuItemById(id: number): Promise<boolean> {
-		const result = await this.repository.delete({ id })
+        return updatedmenuItem
+    }
 
-		return result.affected !== 0
-	}
+    async deleteMenuItemById(id: number): Promise<boolean> {
+        const result = await this.repository.delete({ id })
+
+        return result.affected !== 0
+    }
 }

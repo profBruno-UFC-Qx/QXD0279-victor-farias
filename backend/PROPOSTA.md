@@ -19,8 +19,6 @@ Grandes Restaurantes.
 
 ## Impacto Esperado
 
-
-
 ## Papéis ou tipos de usuário da aplicação
 
 - Usuário não logado e todos os usuários
@@ -37,7 +35,6 @@ Grandes Restaurantes.
 - ver itens do cardápio
 
 ### Moderator
-
 
 ### Administrador
 

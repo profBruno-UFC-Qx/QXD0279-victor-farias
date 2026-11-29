@@ -27,6 +27,8 @@ export async function postUser(req: any, res: any) {
     user.firstName = req.body.firstName
     user.lastName = req.body.lastName
     user.age = req.body.age
+    user.username = req.body.username
+    user.password = req.body.password
 
     const userDB = await userService.postUser(user)
 
@@ -34,9 +36,9 @@ export async function postUser(req: any, res: any) {
 }
 
 export async function putUserById(req: any, res: any) {
-    try {        
+    try {
         const user = await userService.putUserById(req.params.id, req.body)
-        
+
         if (user === null) return res.status(404).send({ message: "user not found" })
 
         return res.json(user)

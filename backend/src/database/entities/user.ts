@@ -15,6 +15,12 @@ export class User {
     @Column()
     age!: number
 
+    @Column()
+    username!: string
+
+    @Column({ select: false })
+    password!: string
+
     @OneToMany("MenuToMenuItem", (menuToMenuItem: MenuToMenuItem) => menuToMenuItem.menuItem)
     menuToMenuItems!: MenuToMenuItem[]
 }

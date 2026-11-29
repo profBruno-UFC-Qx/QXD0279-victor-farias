@@ -33,9 +33,9 @@ export async function postMenu(req: any, res: any) {
 }
 
 export async function putMenuById(req: any, res: any) {
-    try {        
+    try {
         const menu = await menuService.putMenuById(req.params.id, req.body)
-        
+
         if (menu === null) return res.status(404).send({ message: "menu not found" })
 
         return res.json(menu)
@@ -76,7 +76,7 @@ export async function postMenuItemToMenu(req: any, res: any) {
         const menu = await menuService.postMenuItemToMenu(req.params.id, req.body.menuItems)
 
         if (menu === null) return res.status(404).send({ message: "Menu not found." })
-        
+
         return res.status(201).json(menu)
     } catch (e) {
         console.log(e)
@@ -87,5 +87,5 @@ export async function postMenuItemToMenu(req: any, res: any) {
 export async function getMenuItemFromMenu(req: any, res: any) {
     const menu = await menuService.getMenuItemFromMenu(req.params.id)
 
-    return res.status(200).json({menu})
+    return res.status(200).json({ menu })
 }

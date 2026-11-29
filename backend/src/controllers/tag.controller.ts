@@ -32,9 +32,9 @@ export async function postTag(req: any, res: any) {
 }
 
 export async function putTagById(req: any, res: any) {
-    try {        
+    try {
         const tag = await tagService.putTagById(req.params.id, req.body)
-        
+
         if (tag === null) return res.status(404).send({ message: "tag not found" })
 
         return res.json(tag)
