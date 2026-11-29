@@ -60,8 +60,10 @@ export default class MenuItemService {
     }
 
     async deleteMenuItemById(id: number): Promise<boolean> {
-        const result = await this.repository.delete({ id })
+        const menuItemDB = await this.repository.findOneBy({ id })
+        if (menuItemDB) return false
+        const result = await this.repository.remove(menuItemDB)
 
-        return result.affected !== 0
+        return true
     }
 }

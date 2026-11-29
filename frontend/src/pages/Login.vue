@@ -63,7 +63,7 @@ async function onSubmit() {
 
     if (response.ok) {
       localStorage.setItem('token', data.token)
-      router.push('/admin/menus')
+      router.push('/menus')
     } else {
       quasar.notify('Usuário ou senha inválidos')
     }

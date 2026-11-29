@@ -62,7 +62,7 @@ export async function deleteMenuById(req: any, res: any) {
     try {
         const result = await menuService.deleteMenuById(req.params.id)
 
-        if (result) return res.status(404).json({ message: "menu not found" })
+        if (!result) return res.status(404).json({ message: "menu not found" })
 
         return res.json({ message: "menu deleted" })
     } catch (e) {
