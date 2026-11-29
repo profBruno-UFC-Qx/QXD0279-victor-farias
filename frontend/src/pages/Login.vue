@@ -13,12 +13,7 @@
           v-model="username"
           label="Nome de usuário"
         />
-        <q-input
-          filled
-          label="Senha"
-          type="password"
-          v-model="password"
-        />
+        <q-input filled label="Senha" type="password" v-model="password" />
         <q-btn
           label="Entrar"
           type="submit"
@@ -32,45 +27,45 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useQuasar } from 'quasar'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useQuasar } from "quasar";
 
-const quasar = useQuasar()
+const quasar = useQuasar();
 
-const username = ref('')
-const password = ref('')
-const loading = ref(false)
+const username = ref("");
+const password = ref("");
+const loading = ref(false);
 
-const router = useRouter()
+const router = useRouter();
 
 async function onSubmit() {
-  loading.value = true
+  loading.value = true;
 
   try {
-    const response = await fetch('http://localhost:3000/token', {
-      method: 'POST',
+    const response = await fetch("http://localhost:3000/token", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         username: username.value,
         password: password.value
       })
-    })
+    });
 
-    const data = await response.json()
+    const data = await response.json();
 
     if (response.ok) {
-      localStorage.setItem('token', data.token)
-      router.push('/menus')
+      localStorage.setItem("token", data.token);
+      router.push("/menus");
     } else {
-      quasar.notify('Usuário ou senha inválidos')
+      quasar.notify("Usuário ou senha inválidos");
     }
   } catch (e) {
-    console.log(e)
+    console.log(e);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 </script>

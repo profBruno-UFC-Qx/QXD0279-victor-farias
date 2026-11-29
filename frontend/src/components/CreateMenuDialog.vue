@@ -58,7 +58,7 @@ function resetForm() {
   form.value = { name: "", menu_date: hoje };
 }
 
-watch(dialogOpen, function onDialogToggle(isOpen) {
+watch(dialogOpen, function (isOpen) {
   if (isOpen) {
     resetForm();
   }

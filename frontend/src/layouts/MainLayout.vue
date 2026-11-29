@@ -56,6 +56,11 @@ const linksList: EssentialLinkProps[] = [
     link: "/menuItems"
   },
   {
+    label: "Tags",
+    icon: "label",
+    link: "/tags"
+  },
+  {
     label: "Receitas",
     icon: "receipt_long",
     link: "/recipes"

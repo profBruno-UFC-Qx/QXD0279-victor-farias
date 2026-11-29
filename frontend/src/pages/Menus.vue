@@ -51,7 +51,7 @@ import {
   type MenuPayload
 } from "@/services/menu.service";
 
-const $q = useQuasar();
+const quasar = useQuasar();
 const router = useRouter();
 
 const menus = ref<Menu[]>([]);
@@ -60,19 +60,12 @@ const loading = ref(true);
 const showCreateDialog = ref(false);
 const isSubmitting = ref(false);
 
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return "Ocorreu um erro inesperado";
-}
-
 function openCreateDialog() {
   showCreateDialog.value = true;
 }
 
 function viewMenu(menu: Menu) {
-  void router.push(`/menus/${menu.id}`);
+  router.push(`/menus/${menu.id}`);
 }
 
 async function fetchMenus() {
@@ -84,8 +77,10 @@ async function fetchMenus() {
     } else {
       menus.value = await menuService.getMenus();
     }
-  } catch (error: unknown) {
-    $q.notify({ type: "negative", message: getErrorMessage(error) });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Erro ao buscar cardápios";
+    quasar.notify({ type: "negative", message });
   } finally {
     loading.value = false;
   }
@@ -93,16 +88,21 @@ async function fetchMenus() {
 
 async function createMenu(payload: MenuPayload) {
   if (!payload.name || !payload.menu_date) {
-    $q.notify({ type: "warning", message: "Preencha o nome e a data" });
+    quasar.notify({ type: "warning", message: "Preencha o nome e a data" });
   } else {
     isSubmitting.value = true;
     try {
       await menuService.createMenu(payload);
-      $q.notify({ type: "positive", message: "Cardápio criado com sucesso!" });
+      quasar.notify({
+        type: "positive",
+        message: "Cardápio criado com sucesso!"
+      });
       showCreateDialog.value = false;
       await fetchMenus();
-    } catch (error: unknown) {
-      $q.notify({ type: "negative", message: getErrorMessage(error) });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Erro ao criar cardápio";
+      quasar.notify({ type: "negative", message });
     } finally {
       isSubmitting.value = false;
     }
@@ -110,52 +110,60 @@ async function createMenu(payload: MenuPayload) {
 }
 
 function deleteMenu(menu: Menu) {
-  $q.dialog({
-    title: "Excluir Cardápio",
-    message: `Tem a certeza que deseja excluir "${menu.name}"? Esta ação não pode ser desfeita.`,
-    cancel: true,
-    persistent: true
-  }).onOk(async function confirmDelete() {
-    try {
-      await menuService.deleteMenu(menu.id);
-      $q.notify({
-        type: "positive",
-        message: "Cardápio excluído com sucesso!"
-      });
-      menus.value = menus.value.filter(m => m.id !== menu.id);
-    } catch (error: unknown) {
-      $q.notify({ type: "negative", message: getErrorMessage(error) });
-    }
-  });
+  quasar
+    .dialog({
+      title: "Excluir Cardápio",
+      message: `Tem certeza que deseja excluir "${menu.name}"? Esta ação não pode ser desfeita.`,
+      cancel: true,
+      persistent: true
+    })
+    .onOk(async function () {
+      try {
+        await menuService.deleteMenu(menu.id);
+        quasar.notify({
+          type: "positive",
+          message: "Cardápio excluído com sucesso!"
+        });
+        menus.value = menus.value.filter(m => m.id !== menu.id);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Erro ao excluir cardápio";
+        quasar.notify({ type: "negative", message });
+      }
+    });
 }
 
 function editMenu(menu: Menu) {
-  $q.dialog({
-    title: "Editar Cardápio",
-    message: "Insira o novo nome do cardápio:",
-    prompt: {
-      model: menu.name,
-      type: "text"
-    },
-    cancel: true,
-    persistent: true
-  }).onOk(async function confirmEdit(newName: string) {
-    if (newName && newName.trim() !== "") {
-      try {
-        await menuService.updateMenu(menu.id, {
-          name: newName,
-          menu_date: menu.menu_date
-        });
-        $q.notify({ type: "positive", message: "Cardápio atualizado!" });
-        await fetchMenus();
-      } catch (error: unknown) {
-        $q.notify({ type: "negative", message: getErrorMessage(error) });
+  quasar
+    .dialog({
+      title: "Editar Cardápio",
+      message: "Insira o novo nome do cardápio:",
+      prompt: {
+        model: menu.name,
+        type: "text"
+      },
+      cancel: true,
+      persistent: true
+    })
+    .onOk(async function (newName: string) {
+      if (newName && newName.trim() !== "") {
+        try {
+          await menuService.updateMenu(menu.id, {
+            name: newName,
+            menu_date: menu.menu_date
+          });
+          quasar.notify({ type: "positive", message: "Cardápio atualizado!" });
+          await fetchMenus();
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Erro ao editar cardápio";
+          quasar.notify({ type: "negative", message });
+        }
       }
-    }
-  });
+    });
 }
 
 onMounted(() => {
-  void fetchMenus();
+  fetchMenus();
 });
 </script>

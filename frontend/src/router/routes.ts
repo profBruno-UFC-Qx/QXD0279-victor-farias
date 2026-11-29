@@ -9,6 +9,7 @@ const routes: RouteRecordRaw[] = [
       { path: "login", component: () => import("@/pages/Login.vue") },
       { path: "menus", component: () => import("@/pages/Menus.vue") },
       { path: "menuItems", component: () => import("@/pages/MenuItems.vue") },
+      { path: "tags", component: () => import("@/pages/Tags.vue") }
     ]
   },
 
