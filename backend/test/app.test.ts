@@ -13,19 +13,24 @@ async function getMenuItem() {
     return await repo.save(menuItem)
 }
 
-beforeAll(() => {
-    AppDataSource.initialize()
+beforeAll(async () => {
+    if (!AppDataSource.isInitialized) {
+        await AppDataSource.initialize()
+    }
 })
 
 afterEach(async () => {
     const entities = AppDataSource.entityMetadatas
+
+    await AppDataSource.query(`PRAGMA foreign_keys = OFF`)
 
     for (const entity of entities) {
         const repository = AppDataSource.getRepository(entity.name)
         await repository.clear()
     }
 
-    await AppDataSource.query(`DELETE FROM sqlite_sequence;`) // para limpar os IDs do banco sqlite
+    await AppDataSource.query(`PRAGMA foreign_keys = ON`)
+    await AppDataSource.query(`DELETE FROM sqlite_sequence;`)
 })
 
 describe("GET /", function () {
@@ -45,6 +50,38 @@ describe("GET /users", function () {
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
         expect(response.body).toEqual({ users: [] })
+    })
+
+    it("creates user with email", async function () {
+        const response = await request(app).post("/users").send({
+            firstName: "Joao",
+            lastName: "Silva",
+            email: "joao@example.com",
+            username: "joao",
+            password: "123",
+        })
+
+        expect(response.status).toEqual(201)
+        expect(response.body).toEqual({
+            id: 1,
+            firstName: "Joao",
+            lastName: "Silva",
+            email: "joao@example.com",
+            username: "joao",
+        })
+    })
+
+    it("returns 400 when user email is invalid", async function () {
+        const response = await request(app).post("/users").send({
+            firstName: "Joao",
+            lastName: "Silva",
+            email: "email-invalido",
+            username: "joao",
+            password: "123",
+        })
+
+        expect(response.status).toEqual(400)
+        expect(response.body.message).toEqual("Validation failed")
     })
 })
 

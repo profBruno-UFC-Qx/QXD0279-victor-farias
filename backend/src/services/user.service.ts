@@ -1,7 +1,7 @@
 import { User } from "../database/entities/user.js"
 import userRepository from "../repositories/user.repository.js"
 import bcrypt from "bcrypt"
-import type { Repository } from "typeorm/browser"
+import type { Repository } from "typeorm"
 
 export default class UserService {
     repository: Repository<User> = userRepository
@@ -36,28 +36,38 @@ export default class UserService {
         return userPublic
     }
 
-    async putUserById(id: number, user: User): Promise<User | null> {
+    async putUserById(id: number, user: User): Promise<Omit<User, "password"> | null> {
         const userDB = await this.repository.findOneBy({ id })
 
         if (userDB === null) return null
 
+        if (user.password) {
+            user.password = await bcrypt.hash(user.password, 10)
+        }
+
         this.repository.merge(userDB, user)
 
         const updateduser = await this.repository.save(userDB)
+        const { password, ...userPublic } = updateduser
 
-        return updateduser
+        return userPublic
     }
 
-    async patchUserById(id: number, user: any): Promise<User | null> {
+    async patchUserById(id: number, user: any): Promise<Omit<User, "password"> | null> {
         const userDB = await this.repository.findOneBy({ id: id })
 
         if (userDB === null) return null
 
+        if (user.password) {
+            user.password = await bcrypt.hash(user.password, 10)
+        }
+
         this.repository.merge(userDB, user)
 
         const updateduser = await this.repository.save(userDB)
+        const { password, ...userPublic } = updateduser
 
-        return updateduser
+        return userPublic
     }
 
     async deleteUserById(id: number): Promise<boolean> {

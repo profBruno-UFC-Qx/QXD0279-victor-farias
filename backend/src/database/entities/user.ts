@@ -1,5 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm"
-import type { MenuToMenuItem } from "./menuToMenuItem.js"
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm"
 
 @Entity()
 export class User {
@@ -13,14 +12,11 @@ export class User {
     lastName!: string
 
     @Column()
-    age!: number
+    email!: string
 
     @Column()
     username!: string
 
     @Column({ select: false })
     password!: string
-
-    @OneToMany("MenuToMenuItem", (menuToMenuItem: MenuToMenuItem) => menuToMenuItem.menuItem)
-    menuToMenuItems!: MenuToMenuItem[]
 }

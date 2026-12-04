@@ -26,7 +26,7 @@ export async function postUser(req: any, res: any) {
     const user = new User()
     user.firstName = req.body.firstName
     user.lastName = req.body.lastName
-    user.age = req.body.age
+    user.email = req.body.email
     user.username = req.body.username
     user.password = req.body.password
 
@@ -65,7 +65,7 @@ export async function deleteUserById(req: any, res: any) {
     try {
         const result = await userService.deleteUserById(req.params.id)
 
-        if (result) return res.status(404).json({ message: "user not found" })
+        if (!result) return res.status(404).json({ message: "user not found" })
 
         return res.json({ message: "User deleted" })
     } catch (e) {
