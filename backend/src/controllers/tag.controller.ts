@@ -61,7 +61,7 @@ export async function deleteTagById(req: any, res: any) {
     try {
         const result = await tagService.deleteTagById(req.params.id)
 
-        if (result) return res.status(404).json({ message: "tag not found" })
+        if (!result) return res.status(404).json({ message: "tag not found" })
 
         return res.json({ message: "Tag deleted" })
     } catch (e) {

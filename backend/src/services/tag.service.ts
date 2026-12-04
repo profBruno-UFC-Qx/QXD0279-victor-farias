@@ -1,6 +1,6 @@
 import { Tag } from "../database/entities/tag.js"
 import tagRepository from "../repositories/tag.repository.js"
-import type { Repository } from "typeorm/browser"
+import type { Repository } from "typeorm"
 
 export default class TagService {
     repository: Repository<Tag> = tagRepository

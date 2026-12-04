@@ -1,6 +1,6 @@
 import { MenuItem } from "../database/entities/menuItem.js"
 import menuItemRepository from "../repositories/menuItem.repository.js"
-import type { Repository } from "typeorm/browser"
+import type { Repository } from "typeorm"
 
 export default class MenuItemService {
     repository: Repository<MenuItem> = menuItemRepository
@@ -34,7 +34,6 @@ export default class MenuItemService {
 
         return menuItemDB
     }
-    // aqui
     async putMenuItemById(id: number, menuItem: MenuItem): Promise<MenuItem | null> {
         const menuItemDB = await this.repository.findOneBy({ id: id })
 

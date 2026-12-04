@@ -1,8 +1,10 @@
 import { Router } from "express"
 import { getToken } from "../controllers/token.controller.js"
+import { validateBody } from "../midlewares/validate.js"
+import { tokenSchema } from "../schemas/token.schema.js"
 
-const userRouter = Router()
+const tokenRouter = Router()
 
-userRouter.post("/", getToken)
+tokenRouter.post("/", validateBody(tokenSchema), getToken)
 
-export default userRouter
+export default tokenRouter

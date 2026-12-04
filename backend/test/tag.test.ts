@@ -11,19 +11,24 @@ async function getTag() {
     return await repo.save(tag)
 }
 
-beforeAll(() => {
-    AppDataSource.initialize()
+beforeAll(async () => {
+    if (!AppDataSource.isInitialized) {
+        await AppDataSource.initialize()
+    }
 })
 
 afterEach(async () => {
     const entities = AppDataSource.entityMetadatas
+
+    await AppDataSource.query(`PRAGMA foreign_keys = OFF`)
 
     for (const entity of entities) {
         const repository = AppDataSource.getRepository(entity.name)
         await repository.clear()
     }
 
-    await AppDataSource.query(`DELETE FROM sqlite_sequence;`) // para limpar os IDs do banco sqlite
+    await AppDataSource.query(`PRAGMA foreign_keys = ON`)
+    await AppDataSource.query(`DELETE FROM sqlite_sequence;`)
 })
 
 describe("GET /tags", function () {
@@ -82,9 +87,12 @@ describe("POST /tags", function () {
 
     it("test 2", async function () {
         await getTag()
-        await request(app).delete("/tags/1")
+        const delResponse = await request(app).delete("/tags/1")
+        const notFoundResponse = await request(app).delete("/tags/999")
         const response = await request(app).get("/tags")
 
+        expect(delResponse.status).toEqual(200)
+        expect(notFoundResponse.status).toEqual(404)
         expect(response.status).toEqual(200)
         expect(response.header["content-type"]).toMatch(/json/)
         expect(response.body).toEqual({
