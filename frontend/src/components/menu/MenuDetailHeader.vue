@@ -7,6 +7,13 @@
     </div>
     <q-space />
     <q-btn
+      flat
+      color="secondary"
+      label="Visualizar"
+      icon="open_in_new"
+      @click="onPreview"
+    />
+    <q-btn
       outline
       color="primary"
       label="Estilo"
@@ -40,6 +47,7 @@ const emit = defineEmits<{
   add: [];
   addCategory: [];
   editStyle: [];
+  preview: [];
 }>();
 
 function onBack() {
@@ -56,5 +64,9 @@ function onAddCategory() {
 
 function onEditStyle() {
   emit("editStyle");
+}
+
+function onPreview() {
+  emit("preview");
 }
 </script>

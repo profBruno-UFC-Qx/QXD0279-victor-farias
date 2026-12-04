@@ -1,6 +1,7 @@
 import { API_ENDPOINTS, apiRequest } from "./api";
 import type { Category } from "./category.service";
 import type { MenuStyle } from "./menuStyle.service";
+import type { Tag } from "./tag.service";
 
 export interface MenuItem {
   id: number;
@@ -8,6 +9,7 @@ export interface MenuItem {
   description?: string;
   price?: number;
   category?: Category | null;
+  tags?: Tag[];
 }
 
 export interface MenuToMenuItem {
@@ -111,6 +113,19 @@ export async function addItemsToMenu(
   });
 }
 
+export async function removeItemFromMenu(
+  menuId: number,
+  itemId: number
+): Promise<void> {
+  await apiRequest<{ message: string }>(
+    API_ENDPOINTS.menus.itemById(menuId, itemId),
+    {
+      method: "DELETE",
+      errorMessage: "Erro ao remover item do cardápio"
+    }
+  );
+}
+
 export async function reorderMenuItems(
   menuId: number,
   itemIds: number[]
@@ -130,5 +145,6 @@ export const menuService = {
   patchMenu,
   deleteMenu,
   addItemsToMenu,
+  removeItemFromMenu,
   reorderMenuItems
 };

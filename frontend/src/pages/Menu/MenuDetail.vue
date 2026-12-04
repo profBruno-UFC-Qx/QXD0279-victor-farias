@@ -12,6 +12,7 @@
         @add="openAddDialog"
         @add-category="openCategoryDialog"
         @edit-style="openStyleDialog"
+        @preview="openMenuView"
       />
 
       <div
@@ -91,14 +92,14 @@
 import { computed, ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQuasar } from "quasar";
-import MenuDetailHeader from "@/components/MenuDetailHeader.vue";
-import MenuCategoryBox from "@/components/MenuCategoryBox.vue";
+import MenuDetailHeader from "@/components/menu/MenuDetailHeader.vue";
+import MenuCategoryBox from "@/components/menu/MenuCategoryBox.vue";
 import AddMenuItemDialog, {
   type AddMenuItemSubmit
-} from "@/components/AddMenuItemDialog.vue";
-import MenuItemDialog from "@/components/MenuItemDialog.vue";
-import CategoryDialog from "@/components/CategoryDialog.vue";
-import MenuStyleDialog from "@/components/MenuStyleDialog.vue";
+} from "@/components/menu/AddMenuItemDialog.vue";
+import MenuItemDialog from "@/components/menuItem/MenuItemDialog.vue";
+import CategoryDialog from "@/components/category/CategoryDialog.vue";
+import MenuStyleDialog from "@/components/menu/MenuStyleDialog.vue";
 import { getAuthToken } from "@/services/api";
 import {
   categoryService,
@@ -171,6 +172,10 @@ function openCategoryDialog() {
 
 function openStyleDialog() {
   showStyleDialog.value = true;
+}
+
+function openMenuView() {
+  router.push(`/menu/${getMenuId()}`);
 }
 
 async function fetchMenu() {
@@ -259,23 +264,24 @@ async function saveEditedItem(payload: MenuItemPayload) {
 function removeItem(item: MenuToMenuItem) {
   quasar
     .dialog({
-      title: "Excluir Prato",
-      message: `Tem certeza que deseja excluir "${item.menuItem.name}"?`,
+      title: "Remover do Cardápio",
+      message: `Tem certeza que deseja remover "${item.menuItem.name}" deste cardápio?`,
       cancel: true,
       persistent: true
     })
     .onOk(async function () {
       try {
-        await menuItemService.deleteMenuItem(item.menuItem.id);
+        await menuService.removeItemFromMenu(getMenuId(), item.id);
         quasar.notify({
           type: "positive",
-          message: "Prato excluído com sucesso!"
+          message: "Item removido do cardápio!"
         });
         await fetchMenu();
-        await fetchAvailableItems();
       } catch (error) {
         const message =
-          error instanceof Error ? error.message : "Erro ao excluir prato";
+          error instanceof Error
+            ? error.message
+            : "Erro ao remover item do cardápio";
         quasar.notify({ type: "negative", message });
       }
     });

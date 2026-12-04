@@ -15,6 +15,11 @@ const routes: RouteRecordRaw[] = [
     ]
   },
 
+  {
+    path: "/menu/:id",
+    component: () => import("@/pages/Menu/MenuView.vue")
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {
