@@ -13,9 +13,13 @@ export class MenuToMenuItem {
     @Column({ type: "int", default: 0 })
     position!: number
 
-    @ManyToOne("MenuItem", (menuItem: MenuItem) => menuItem.menuToMenuItems)
+    @ManyToOne("MenuItem", (menuItem: MenuItem) => menuItem.menuToMenuItems, {
+        onDelete: "CASCADE",
+    })
     menuItem: MenuItem
 
-    @ManyToOne("Menu", (menu: Menu) => menu.menuToMenuItems)
+    @ManyToOne("Menu", (menu: Menu) => menu.menuToMenuItems, {
+        onDelete: "CASCADE",
+    })
     menu: Menu
 }

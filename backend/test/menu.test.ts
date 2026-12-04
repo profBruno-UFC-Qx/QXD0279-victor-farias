@@ -23,23 +23,24 @@ async function getMenuItem() {
     return await repo.save(menuItem)
 }
 
-beforeAll(() => {
-    AppDataSource.initialize()
+beforeAll(async () => {
+    if (!AppDataSource.isInitialized) {
+        await AppDataSource.initialize()
+    }
 })
 
 afterEach(async () => {
     const entities = AppDataSource.entityMetadatas
 
-    AppDataSource.query(`PRAGMA foreign_keys = OFF`) // para conseguir limpar as tabelas com FK
+    await AppDataSource.query(`PRAGMA foreign_keys = OFF`)
 
     for (const entity of entities) {
         const repository = AppDataSource.getRepository(entity.name)
         await repository.clear()
     }
 
-    AppDataSource.query(`PRAGMA foreign_keys = ON`) // reativando a regra para os próximos testes
-
-    await AppDataSource.query(`DELETE FROM sqlite_sequence;`) // para limpar os IDs do banco sqlite
+    await AppDataSource.query(`PRAGMA foreign_keys = ON`)
+    await AppDataSource.query(`DELETE FROM sqlite_sequence;`)
 })
 
 describe("GET /menus", function () {
@@ -247,5 +248,44 @@ describe("PATCH /menus/:id/reorder", function () {
             .send({ itemIds: [added.body[0].id, added.body[0].id] })
 
         expect(response.status).toEqual(400)
+    })
+})
+
+describe("DELETE /menus/:menuId/items/:itemId", function () {
+    it("removes a menuItem from a menu", async function () {
+        await getMenu()
+        const item = await getMenuItem()
+
+        const added = await request(app)
+            .post("/menus/1/items")
+            .send({ menuItems: [{ id: item.id, price: 10 }] })
+
+        expect(added.status).toEqual(201)
+
+        const delResponse = await request(app).delete(`/menus/1/items/${added.body[0].id}`)
+        expect(delResponse.status).toEqual(200)
+
+        const menuResponse = await request(app).get("/menus/1")
+        expect(menuResponse.status).toEqual(200)
+        expect(menuResponse.body.menuToMenuItems).toEqual([])
+
+        const notFoundResponse = await request(app).delete(`/menus/1/items/${added.body[0].id}`)
+        expect(notFoundResponse.status).toEqual(404)
+    })
+
+    it("allows deleting a MenuItem even when linked to a Menu", async function () {
+        await getMenu()
+        const item = await getMenuItem()
+
+        await request(app)
+            .post("/menus/1/items")
+            .send({ menuItems: [{ id: item.id, price: 10 }] })
+
+        const delResponse = await request(app).delete(`/menuItems/${item.id}`)
+        expect(delResponse.status).toEqual(200)
+
+        const menuResponse = await request(app).get("/menus/1")
+        expect(menuResponse.status).toEqual(200)
+        expect(menuResponse.body.menuToMenuItems).toEqual([])
     })
 })

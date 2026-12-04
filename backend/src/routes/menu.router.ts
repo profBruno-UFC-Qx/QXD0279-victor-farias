@@ -1,6 +1,7 @@
 import { Router } from "express"
 import {
     deleteMenuById,
+    deleteMenuItemFromMenu,
     getMenuById,
     getMenuItemFromMenu,
     getMenus,
@@ -11,19 +12,25 @@ import {
     reorderMenuItems,
 } from "../controllers/menu.controller.js"
 import { validateBody } from "../midlewares/validate.js"
-import { reorderMenuSchema } from "../schemas/menu.schema.js"
+import {
+    addMenuItemsSchema,
+    createMenuSchema,
+    reorderMenuSchema,
+    updateMenuSchema,
+} from "../schemas/menu.schema.js"
 
 const menuRouter = Router()
 
 menuRouter.get("/", getMenus)
 menuRouter.get("/:id", getMenuById)
-menuRouter.post("/", postMenu)
+menuRouter.post("/", validateBody(createMenuSchema), postMenu)
 menuRouter.delete("/:id", deleteMenuById)
-menuRouter.put("/:id", putMenuById)
-menuRouter.patch("/:id", patchMenuById)
+menuRouter.put("/:id", validateBody(createMenuSchema), putMenuById)
+menuRouter.patch("/:id", validateBody(updateMenuSchema), patchMenuById)
 menuRouter.patch("/:id/reorder", validateBody(reorderMenuSchema), reorderMenuItems)
 
-menuRouter.post("/:id/items", postMenuItemToMenu)
+menuRouter.post("/:id/items", validateBody(addMenuItemsSchema), postMenuItemToMenu)
 menuRouter.get("/:menuId/items/:itemId", getMenuItemFromMenu)
+menuRouter.delete("/:menuId/items/:itemId", deleteMenuItemFromMenu)
 
 export default menuRouter

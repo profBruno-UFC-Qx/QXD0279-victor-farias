@@ -110,9 +110,27 @@ export async function postMenuItemToMenu(req: any, res: any) {
 }
 
 export async function getMenuItemFromMenu(req: any, res: any) {
-    const menu = await menuService.getMenuItemFromMenu(req.params.id)
+    const menu = await menuService.getMenuItemFromMenu(Number(req.params.menuId))
+
+    if (menu === null) return res.status(404).json({ message: "Menu not found" })
 
     return res.status(200).json({ menu })
+}
+
+export async function deleteMenuItemFromMenu(req: any, res: any) {
+    try {
+        const result = await menuService.deleteMenuItemFromMenu(
+            Number(req.params.menuId),
+            Number(req.params.itemId)
+        )
+
+        if (!result) return res.status(404).json({ message: "MenuItem not found in menu" })
+
+        return res.status(200).json({ message: "MenuItem removed from menu" })
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
 }
 
 export async function reorderMenuItems(req: any, res: any) {
