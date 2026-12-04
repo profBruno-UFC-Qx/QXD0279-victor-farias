@@ -61,9 +61,9 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
-import CategoryCard from "@/components/CategoryCard.vue";
-import CategoryDialog from "@/components/CategoryDialog.vue";
-import PaginationControls from "@/components/PaginationControls.vue";
+import CategoryCard from "@/components/category/CategoryCard.vue";
+import CategoryDialog from "@/components/category/CategoryDialog.vue";
+import PaginationControls from "@/components/common/PaginationControls.vue";
 import { getAuthToken } from "@/services/api";
 import {
   categoryService,

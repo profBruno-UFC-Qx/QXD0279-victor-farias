@@ -37,7 +37,7 @@
 import { ref } from "vue";
 import EssentialLink, {
   type EssentialLinkProps
-} from "@/components/EssentialLink.vue";
+} from "@/components/common/EssentialLink.vue";
 
 const linksList: EssentialLinkProps[] = [
   {

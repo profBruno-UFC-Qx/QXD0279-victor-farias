@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import MenuDetailItem from "@/components/MenuDetailItem.vue";
+import MenuDetailItem from "@/components/menu/MenuDetailItem.vue";
 import type { MenuToMenuItem } from "@/services/menu.service";
 
 defineProps<{

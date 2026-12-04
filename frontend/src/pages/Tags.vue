@@ -61,9 +61,9 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
-import TagCard from "@/components/TagCard.vue";
-import TagDialog from "@/components/TagDialog.vue";
-import PaginationControls from "@/components/PaginationControls.vue";
+import TagCard from "@/components/tag/TagCard.vue";
+import TagDialog from "@/components/tag/TagDialog.vue";
+import PaginationControls from "@/components/common/PaginationControls.vue";
 import { getAuthToken } from "@/services/api";
 import { tagService, type Tag, type TagPayload } from "@/services/tag.service";
 

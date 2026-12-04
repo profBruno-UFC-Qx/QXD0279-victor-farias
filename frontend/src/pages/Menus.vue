@@ -42,8 +42,8 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
-import MenuCard from "@/components/MenuCard.vue";
-import CreateMenuDialog from "@/components/CreateMenuDialog.vue";
+import MenuCard from "@/components/menu/MenuCard.vue";
+import CreateMenuDialog from "@/components/menu/CreateMenuDialog.vue";
 import { getAuthToken } from "@/services/api";
 import {
   menuService,

@@ -63,9 +63,9 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
-import MenuItemCard from "@/components/MenuItemCard.vue";
-import MenuItemDialog from "@/components/MenuItemDialog.vue";
-import PaginationControls from "@/components/PaginationControls.vue";
+import MenuItemCard from "@/components/menuItem/MenuItemCard.vue";
+import MenuItemDialog from "@/components/menuItem/MenuItemDialog.vue";
+import PaginationControls from "@/components/common/PaginationControls.vue";
 import { getAuthToken } from "@/services/api";
 import {
   menuItemService,
