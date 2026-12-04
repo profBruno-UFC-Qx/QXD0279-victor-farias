@@ -8,26 +8,15 @@
       </q-card-section>
 
       <q-card-section class="q-pt-none column q-gutter-y-md">
-        <q-input
-          filled
-          v-model="form.firstName"
-          label="Nome"
-          autofocus
-        />
+        <q-input filled v-model="form.firstName" label="Nome" autofocus />
         <q-input filled v-model="form.lastName" label="Sobrenome" />
-        <q-input
-          filled
-          v-model.number="form.age"
-          type="number"
-          label="Idade"
-        />
+        <q-input filled v-model="form.email" type="email" label="E-mail" />
         <q-input filled v-model="form.username" label="Nome de usuário" />
         <q-input
-          v-if="!isEditing"
           filled
           v-model="form.password"
           type="password"
-          label="Senha"
+          :label="isEditing ? 'Nova senha (opcional)' : 'Senha'"
         />
       </q-card-section>
 
@@ -65,7 +54,7 @@ const isEditing = computed(() => props.user !== null);
 const form = ref<CreateUserPayload>({
   firstName: "",
   lastName: "",
-  age: 0,
+  email: "",
   username: "",
   password: ""
 });
@@ -75,7 +64,7 @@ function populateForm() {
     form.value = {
       firstName: props.user.firstName,
       lastName: props.user.lastName,
-      age: props.user.age,
+      email: props.user.email,
       username: props.user.username,
       password: ""
     };
@@ -83,7 +72,7 @@ function populateForm() {
     form.value = {
       firstName: "",
       lastName: "",
-      age: 0,
+      email: "",
       username: "",
       password: ""
     };

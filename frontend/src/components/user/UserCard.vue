@@ -3,14 +3,21 @@
     <q-item-section>
       <q-item-label>{{ user.firstName }} {{ user.lastName }}</q-item-label>
       <q-item-label caption>
-        @{{ user.username }} · {{ user.age }} anos
+        @{{ user.username }} · {{ user.email }}
       </q-item-label>
     </q-item-section>
 
     <q-item-section side>
       <div class="row q-gutter-xs">
         <q-btn flat round dense icon="edit" @click="onEdit" />
-        <q-btn flat round dense color="negative" icon="delete" @click="onDelete"/>
+        <q-btn
+          flat
+          round
+          dense
+          color="negative"
+          icon="delete"
+          @click="onDelete"
+        />
       </div>
     </q-item-section>
   </q-item>

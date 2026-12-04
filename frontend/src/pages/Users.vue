@@ -61,13 +61,14 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
-import UserCard from "@/components/UserCard.vue";
-import UserDialog from "@/components/UserDialog.vue";
-import PaginationControls from "@/components/PaginationControls.vue";
+import UserCard from "@/components/user/UserCard.vue";
+import UserDialog from "@/components/user/UserDialog.vue";
+import PaginationControls from "@/components/common/PaginationControls.vue";
 import { getAuthToken } from "@/services/api";
 import {
   userService,
   type CreateUserPayload,
+  type UpdateUserPayload,
   type User
 } from "@/services/user.service";
 
@@ -128,8 +129,8 @@ async function saveUser(payload: CreateUserPayload) {
   const missingFields =
     !payload.firstName ||
     !payload.lastName ||
+    !payload.email ||
     !payload.username ||
-    payload.age <= 0 ||
     (!selectedUser.value && !payload.password);
 
   if (missingFields) {
@@ -141,12 +142,16 @@ async function saveUser(payload: CreateUserPayload) {
     isSubmitting.value = true;
     try {
       if (selectedUser.value) {
-        await userService.updateUser(selectedUser.value.id, {
+        const updatePayload: UpdateUserPayload = {
           firstName: payload.firstName,
           lastName: payload.lastName,
-          age: payload.age,
+          email: payload.email,
           username: payload.username
-        });
+        };
+        if (payload.password) {
+          updatePayload.password = payload.password;
+        }
+        await userService.patchUser(selectedUser.value.id, updatePayload);
         quasar.notify({ type: "positive", message: "Usuário atualizado!" });
       } else {
         await userService.createUser(payload);

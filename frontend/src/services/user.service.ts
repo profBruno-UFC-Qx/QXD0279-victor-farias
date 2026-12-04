@@ -4,14 +4,14 @@ export interface User {
   id: number;
   firstName: string;
   lastName: string;
-  age: number;
+  email: string;
   username: string;
 }
 
 export interface CreateUserPayload {
   firstName: string;
   lastName: string;
-  age: number;
+  email: string;
   username: string;
   password: string;
 }
@@ -19,7 +19,7 @@ export interface CreateUserPayload {
 export interface UpdateUserPayload {
   firstName: string;
   lastName: string;
-  age: number;
+  email: string;
   username: string;
   password?: string;
 }
