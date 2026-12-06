@@ -1,4 +1,12 @@
 import type { RouteRecordRaw } from "vue-router";
+import type { UserRole } from "@/stores/auth";
+
+declare module "vue-router" {
+  interface RouteMeta {
+    requiresAuth?: boolean;
+    roles?: UserRole[];
+  }
+}
 
 const routes: RouteRecordRaw[] = [
   {
@@ -7,14 +15,36 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: "", component: () => import("@/pages/IndexPage.vue") },
       { path: "login", component: () => import("@/pages/Login.vue") },
-      { path: "users", component: () => import("@/pages/Users.vue") },
-      { path: "menus", component: () => import("@/pages/Menus.vue") },
+      {
+        path: "users",
+        component: () => import("@/pages/Users.vue"),
+        meta: { requiresAuth: true, roles: ["admin"] }
+      },
+      {
+        path: "menus",
+        component: () => import("@/pages/Menus.vue"),
+        meta: { requiresAuth: true, roles: ["admin", "moderator"] }
+      },
       {
         path: "menus/:id",
-        component: () => import("@/pages/Menu/MenuDetail.vue")
+        component: () => import("@/pages/Menu/MenuDetail.vue"),
+        meta: { requiresAuth: true, roles: ["admin", "moderator"] }
       },
-      { path: "menuItems", component: () => import("@/pages/MenuItems.vue") },
-      { path: "tags", component: () => import("@/pages/Tags.vue") }
+      {
+        path: "categories",
+        component: () => import("@/pages/Categories.vue"),
+        meta: { requiresAuth: true, roles: ["admin", "moderator"] }
+      },
+      {
+        path: "menuItems",
+        component: () => import("@/pages/MenuItems.vue"),
+        meta: { requiresAuth: true, roles: ["admin", "moderator", "kitchen"] }
+      },
+      {
+        path: "tags",
+        component: () => import("@/pages/Tags.vue"),
+        meta: { requiresAuth: true, roles: ["admin", "moderator", "kitchen"] }
+      }
     ]
   },
 

@@ -23,6 +23,7 @@ export interface MenuItemsQuery {
   limit?: number;
   skip?: number;
   categoryId?: number;
+  name?: string;
 }
 
 interface MenuItemsResponse {
@@ -42,6 +43,10 @@ function buildQueryString(query?: MenuItemsQuery): string {
 
   if (query?.categoryId !== undefined) {
     params.set("categoryId", String(query.categoryId));
+  }
+
+  if (query?.name && query.name.trim() !== "") {
+    params.set("name", query.name.trim());
   }
 
   const queryString = params.toString();
