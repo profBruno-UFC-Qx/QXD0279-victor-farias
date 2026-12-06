@@ -7,12 +7,16 @@ import {
     postMenuItem,
     putMenuItemById,
 } from "../controllers/menuItem.controller.js"
-import { validateBody } from "../midlewares/validate.js"
-import { createMenuItemSchema, updateMenuItemSchema } from "../schemas/menuItem.schema.js"
+import { validateBody, validateQuery } from "../midlewares/validate.js"
+import {
+    createMenuItemSchema,
+    menuItemQuerySchema,
+    updateMenuItemSchema,
+} from "../schemas/menuItem.schema.js"
 
 const menuItemRouter = Router()
 
-menuItemRouter.get("/", getMenuItems)
+menuItemRouter.get("/", validateQuery(menuItemQuerySchema), getMenuItems)
 menuItemRouter.get("/:id", getMenuItemById)
 menuItemRouter.post("/", validateBody(createMenuItemSchema), postMenuItem)
 menuItemRouter.delete("/:id", deleteMenuItemById)

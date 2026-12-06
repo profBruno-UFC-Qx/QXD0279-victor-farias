@@ -68,7 +68,36 @@ describe("GET /users", function () {
             lastName: "Silva",
             email: "joao@example.com",
             username: "joao",
+            role: "moderator",
         })
+    })
+
+    it("creates user with explicit role", async function () {
+        const response = await request(app).post("/users").send({
+            firstName: "Maria",
+            lastName: "Chef",
+            email: "maria@example.com",
+            username: "maria",
+            password: "123",
+            role: "kitchen",
+        })
+
+        expect(response.status).toEqual(201)
+        expect(response.body.role).toEqual("kitchen")
+    })
+
+    it("returns 400 when user role is invalid", async function () {
+        const response = await request(app).post("/users").send({
+            firstName: "Carlos",
+            lastName: "Souza",
+            email: "carlos@example.com",
+            username: "carlos",
+            password: "123",
+            role: "superhero",
+        })
+
+        expect(response.status).toEqual(400)
+        expect(response.body.message).toEqual("Validation failed")
     })
 
     it("returns 400 when user email is invalid", async function () {
@@ -92,6 +121,36 @@ describe("GET /menuItems", function () {
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
         expect(response.body).toEqual({ menuItems: [] })
+    })
+
+    it("filters menuItems by name (case-insensitive substring)", async function () {
+        const repo = AppDataSource.getRepository(MenuItem)
+        await repo.save([
+            { name: "Pizza Margherita", description: "Clássica", price: 45 },
+            { name: "Hambúrguer Artesanal", description: "Carne 180g", price: 32 },
+            { name: "Pizza Calabresa", description: "Tradicional", price: 42 },
+        ])
+
+        const response = await request(app).get("/menuItems?name=pizza")
+
+        expect(response.status).toEqual(200)
+        expect(response.body.menuItems).toHaveLength(2)
+        expect(response.body.menuItems.map((item: MenuItem) => item.name)).toEqual([
+            "Pizza Margherita",
+            "Pizza Calabresa",
+        ])
+
+        const searchAliasResponse = await request(app).get("/menuItems?search=calabresa")
+        expect(searchAliasResponse.status).toEqual(200)
+        expect(searchAliasResponse.body.menuItems).toHaveLength(1)
+        expect(searchAliasResponse.body.menuItems[0].name).toEqual("Pizza Calabresa")
+    })
+
+    it("returns 400 when query params are invalid", async function () {
+        const response = await request(app).get("/menuItems?limit=abc")
+
+        expect(response.status).toEqual(400)
+        expect(response.body.message).toEqual("Validation failed")
     })
 })
 

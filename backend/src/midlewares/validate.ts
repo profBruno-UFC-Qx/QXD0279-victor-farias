@@ -16,3 +16,19 @@ export const validateBody = (schema: ZodObject) => {
         next()
     }
 }
+
+export const validateQuery = (schema: ZodObject) => {
+    return (req: Request, res: Response, next: NextFunction) => {
+        const result = schema.safeParse(req.query)
+
+        if (!result.success) {
+            return res.status(400).json({
+                message: "Validation failed",
+                errors: result.error.issues,
+            })
+        }
+
+        res.locals.query = result.data
+        next()
+    }
+}

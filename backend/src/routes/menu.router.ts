@@ -11,6 +11,7 @@ import {
     putMenuById,
     reorderMenuItems,
 } from "../controllers/menu.controller.js"
+import { authenticate, requireAdmin } from "../midlewares/auth.js"
 import { validateBody } from "../midlewares/validate.js"
 import {
     addMenuItemsSchema,
@@ -24,7 +25,7 @@ const menuRouter = Router()
 menuRouter.get("/", getMenus)
 menuRouter.get("/:id", getMenuById)
 menuRouter.post("/", validateBody(createMenuSchema), postMenu)
-menuRouter.delete("/:id", deleteMenuById)
+menuRouter.delete("/:id", authenticate, requireAdmin, deleteMenuById)
 menuRouter.put("/:id", validateBody(createMenuSchema), putMenuById)
 menuRouter.patch("/:id", validateBody(updateMenuSchema), patchMenuById)
 menuRouter.patch("/:id/reorder", validateBody(reorderMenuSchema), reorderMenuItems)

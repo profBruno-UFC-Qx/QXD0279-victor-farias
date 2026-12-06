@@ -7,7 +7,7 @@ import MenuItemService from "../services/menuItem.service.js"
 const menuItemService = new MenuItemService()
 
 export async function getMenuItems(req: any, res: any) {
-    const menuItems = await menuItemService.getMenuItems(req.query)
+    const menuItems = await menuItemService.getMenuItems(res.locals.query)
 
     return res.json({ menuItems })
 }

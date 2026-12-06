@@ -24,7 +24,7 @@ export default class UserService {
     async getUserByUsernameWithPassword(username: string): Promise<User | null> {
         const user = await this.repository.findOne({
             where: { username: username },
-            select: { id: true, username: true, password: true },
+            select: { id: true, username: true, password: true, role: true },
         })
         return user
     }

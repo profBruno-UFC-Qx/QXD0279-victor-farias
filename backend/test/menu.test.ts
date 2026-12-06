@@ -3,6 +3,27 @@ import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { Menu } from "../src/database/entities/menu.js"
 import { MenuItem } from "../src/database/entities/menuItem.js"
+import type { UserRole } from "../src/database/entities/user.js"
+
+async function createUserAndGetToken(role: UserRole, username = `user_${role}`) {
+    await request(app)
+        .post("/users")
+        .send({
+            firstName: "Test",
+            lastName: "User",
+            email: `${username}@example.com`,
+            username,
+            password: "secret",
+            role,
+        })
+
+    const tokenResponse = await request(app).post("/token").send({
+        username,
+        password: "secret",
+    })
+
+    return tokenResponse.body.token as string
+}
 
 async function getMenu() {
     const repo = AppDataSource.getRepository(Menu)
@@ -107,14 +128,47 @@ describe("POST /menus", function () {
 
     it("test 2", async function () {
         await getMenu()
-        await request(app).delete("/menus/1")
+        const adminToken = await createUserAndGetToken("admin")
+        const delResponse = await request(app)
+            .delete("/menus/1")
+            .set("Authorization", `Bearer ${adminToken}`)
         const response = await request(app).get("/menus")
 
+        expect(delResponse.status).toEqual(200)
         expect(response.status).toEqual(200)
         expect(response.header["content-type"]).toMatch(/json/)
         expect(response.body).toEqual({
             menus: [],
         })
+    })
+
+    it("rejects DELETE /menus/:id without token (401)", async function () {
+        await getMenu()
+        const delResponse = await request(app).delete("/menus/1")
+
+        expect(delResponse.status).toEqual(401)
+
+        const response = await request(app).get("/menus")
+        expect(response.body.menus).toHaveLength(1)
+    })
+
+    it("rejects DELETE /menus/:id for non-admin roles (403)", async function () {
+        await getMenu()
+        const kitchenToken = await createUserAndGetToken("kitchen")
+        const moderatorToken = await createUserAndGetToken("moderator")
+
+        const kitchenRes = await request(app)
+            .delete("/menus/1")
+            .set("Authorization", `Bearer ${kitchenToken}`)
+        expect(kitchenRes.status).toEqual(403)
+
+        const moderatorRes = await request(app)
+            .delete("/menus/1")
+            .set("Authorization", `Bearer ${moderatorToken}`)
+        expect(moderatorRes.status).toEqual(403)
+
+        const response = await request(app).get("/menus")
+        expect(response.body.menus).toHaveLength(1)
     })
 })
 

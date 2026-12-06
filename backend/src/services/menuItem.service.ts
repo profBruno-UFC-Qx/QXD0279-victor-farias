@@ -1,25 +1,23 @@
+import { Like, type Repository } from "typeorm"
 import { MenuItem } from "../database/entities/menuItem.js"
 import menuItemRepository from "../repositories/menuItem.repository.js"
-import type { Repository } from "typeorm"
+import type { MenuItemQuery } from "../schemas/menuItem.schema.js"
 
 export default class MenuItemService {
     repository: Repository<MenuItem> = menuItemRepository
 
-    async getMenuItems(query: {
-        limit?: number
-        skip?: number
-        categoryId?: number
-    }): Promise<MenuItem[]> {
-        const where = query.categoryId ? { category: { id: Number(query.categoryId) } } : undefined
+    async getMenuItems(query: MenuItemQuery): Promise<MenuItem[]> {
+        const searchTerm = query.name || query.search
 
-        const menuItems = await this.repository.find({
-            where,
+        return this.repository.find({
+            where: {
+                ...(query.categoryId && { category: { id: query.categoryId } }),
+                ...(searchTerm && { name: Like(`%${searchTerm}%`) }),
+            },
             relations: { tags: true, category: true },
-            take: query.limit,
-            skip: query.skip,
+            ...(query.limit !== undefined && { take: query.limit }),
+            ...(query.skip !== undefined && { skip: query.skip }),
         })
-
-        return menuItems
     }
 
     async getMenuItemById(id: number): Promise<MenuItem | null> {

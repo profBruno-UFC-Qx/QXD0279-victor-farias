@@ -29,6 +29,9 @@ export async function postUser(req: any, res: any) {
     user.email = req.body.email
     user.username = req.body.username
     user.password = req.body.password
+    if (req.body.role !== undefined) {
+        user.role = req.body.role
+    }
 
     const userDB = await userService.postUser(user)
 
