@@ -26,9 +26,11 @@ export default class TokenService {
             role: user.role,
         }
 
-        const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "1d" })
+        return this.signToken(payload)
+    }
 
-        return token
+    signToken(payload: TokenPayload): string {
+        return jwt.sign(payload, JWT_SECRET, { expiresIn: "1d" })
     }
 
     verifyToken(token: string): TokenPayload | null {

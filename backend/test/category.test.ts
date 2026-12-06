@@ -2,6 +2,9 @@ import request from "supertest"
 import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { Category } from "../src/database/entities/category.js"
+import { getAuthHeader } from "./helpers/auth.js"
+
+const adminAuth = getAuthHeader("admin")
 
 async function createCategory(name = "Bebidas", position = 0) {
     const repo = AppDataSource.getRepository(Category)
@@ -41,8 +44,14 @@ describe("Categories CRUD", function () {
     })
 
     it("POST /categories creates categories with sequential position", async function () {
-        const res1 = await request(app).post("/categories").send({ name: "Massas" })
-        const res2 = await request(app).post("/categories").send({ name: "Bebidas" })
+        const res1 = await request(app)
+            .post("/categories")
+            .set("Authorization", adminAuth)
+            .send({ name: "Massas" })
+        const res2 = await request(app)
+            .post("/categories")
+            .set("Authorization", adminAuth)
+            .send({ name: "Bebidas" })
 
         expect(res1.status).toEqual(201)
         expect(res1.body).toEqual({ id: 1, name: "Massas", position: 0 })
@@ -51,7 +60,10 @@ describe("Categories CRUD", function () {
     })
 
     it("POST /categories returns 400 when name is missing", async function () {
-        const response = await request(app).post("/categories").send({})
+        const response = await request(app)
+            .post("/categories")
+            .set("Authorization", adminAuth)
+            .send({})
 
         expect(response.status).toEqual(400)
     })
@@ -70,6 +82,7 @@ describe("Categories CRUD", function () {
 
         const response = await request(app)
             .patch("/categories/1")
+            .set("Authorization", adminAuth)
             .send({ name: "Bebidas Geladas", position: 3 })
 
         expect(response.status).toEqual(200)
@@ -79,7 +92,9 @@ describe("Categories CRUD", function () {
     it("DELETE /categories/:id removes category", async function () {
         await createCategory("Sobremesas", 0)
 
-        const delResponse = await request(app).delete("/categories/1")
+        const delResponse = await request(app)
+            .delete("/categories/1")
+            .set("Authorization", adminAuth)
         expect(delResponse.status).toEqual(200)
 
         const getResponse = await request(app).get("/categories/1")
@@ -93,6 +108,7 @@ describe("Categories CRUD", function () {
 
         const reorderRes = await request(app)
             .patch("/categories/reorder")
+            .set("Authorization", adminAuth)
             .send({ categoryIds: [c3.id, c1.id, c2.id] })
 
         expect(reorderRes.status).toEqual(200)
@@ -117,11 +133,13 @@ describe("Categories CRUD", function () {
 
         const invalidRes = await request(app)
             .patch("/categories/reorder")
+            .set("Authorization", adminAuth)
             .send({ categoryIds: [999] })
         expect(invalidRes.status).toEqual(400)
 
         const duplicateRes = await request(app)
             .patch("/categories/reorder")
+            .set("Authorization", adminAuth)
             .send({ categoryIds: [c1.id, c1.id] })
         expect(duplicateRes.status).toEqual(400)
     })
@@ -130,7 +148,7 @@ describe("Categories CRUD", function () {
         const bebidas = await createCategory("Bebidas", 0)
         const massas = await createCategory("Massas", 1)
 
-        const item1 = await request(app).post("/menuItems").send({
+        const item1 = await request(app).post("/menuItems").set("Authorization", adminAuth).send({
             name: "Suco de Laranja",
             description: "Natural",
             price: 12,
@@ -138,7 +156,7 @@ describe("Categories CRUD", function () {
         })
         expect(item1.status).toEqual(201)
 
-        await request(app).post("/menuItems").send({
+        await request(app).post("/menuItems").set("Authorization", adminAuth).send({
             name: "Lasanha",
             description: "Bolonhesa",
             price: 35,

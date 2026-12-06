@@ -2,6 +2,9 @@ import request from "supertest"
 import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { Tag } from "../src/database/entities/tag.js"
+import { getAuthHeader } from "./helpers/auth.js"
+
+const adminAuth = getAuthHeader("admin")
 
 async function getTag() {
     const repo = AppDataSource.getRepository(Tag)
@@ -43,7 +46,7 @@ describe("GET /tags", function () {
 
 describe("POST /tags", function () {
     it("test 0", async function () {
-        const response = await request(app).post("/tags").send({
+        const response = await request(app).post("/tags").set("Authorization", adminAuth).send({
             name: "test",
         })
 
@@ -87,8 +90,10 @@ describe("POST /tags", function () {
 
     it("test 2", async function () {
         await getTag()
-        const delResponse = await request(app).delete("/tags/1")
-        const notFoundResponse = await request(app).delete("/tags/999")
+        const delResponse = await request(app).delete("/tags/1").set("Authorization", adminAuth)
+        const notFoundResponse = await request(app)
+            .delete("/tags/999")
+            .set("Authorization", adminAuth)
         const response = await request(app).get("/tags")
 
         expect(delResponse.status).toEqual(200)
@@ -104,7 +109,10 @@ describe("POST /tags", function () {
 describe("PATCH /tags/:id", function () {
     it("test 0", async function () {
         await getTag()
-        const response = await request(app).patch("/tags/1").send({ price: 5 })
+        const response = await request(app)
+            .patch("/tags/1")
+            .set("Authorization", adminAuth)
+            .send({ price: 5 })
         const responseGet = await request(app).get("/tags/1")
 
         expect(response.status).toEqual(200)

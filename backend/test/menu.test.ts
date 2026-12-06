@@ -3,27 +3,9 @@ import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { Menu } from "../src/database/entities/menu.js"
 import { MenuItem } from "../src/database/entities/menuItem.js"
-import type { UserRole } from "../src/database/entities/user.js"
+import { createUserAndGetToken, getAuthHeader } from "./helpers/auth.js"
 
-async function createUserAndGetToken(role: UserRole, username = `user_${role}`) {
-    await request(app)
-        .post("/users")
-        .send({
-            firstName: "Test",
-            lastName: "User",
-            email: `${username}@example.com`,
-            username,
-            password: "secret",
-            role,
-        })
-
-    const tokenResponse = await request(app).post("/token").send({
-        username,
-        password: "secret",
-    })
-
-    return tokenResponse.body.token as string
-}
+const adminAuth = getAuthHeader("admin")
 
 async function getMenu() {
     const repo = AppDataSource.getRepository(Menu)
@@ -76,7 +58,7 @@ describe("GET /menus", function () {
 
 describe("POST /menus", function () {
     it("test 0", async function () {
-        const response = await request(app).post("/menus").send({
+        const response = await request(app).post("/menus").set("Authorization", adminAuth).send({
             name: "test",
             menu_date: "2020-05-05",
         })
@@ -175,7 +157,10 @@ describe("POST /menus", function () {
 describe("PATCH /menus/:id", function () {
     it("test 0", async function () {
         await getMenu()
-        const response = await request(app).patch("/menus/1").send({ name: "testa" })
+        const response = await request(app)
+            .patch("/menus/1")
+            .set("Authorization", adminAuth)
+            .send({ name: "testa" })
         const responseGet = await request(app).get("/menus/1")
 
         expect(response.status).toEqual(200)
@@ -204,6 +189,7 @@ describe("POST /menus/:id/items", function () {
         await getMenuItem()
         const response = await request(app)
             .post("/menus/1/items")
+            .set("Authorization", adminAuth)
             .send({
                 menuItems: [{ id: 1, price: 5 }],
             })
@@ -241,6 +227,7 @@ describe("PATCH /menus/:id/reorder", function () {
 
         const added = await request(app)
             .post("/menus/1/items")
+            .set("Authorization", adminAuth)
             .send({
                 menuItems: [
                     { id: item1.id, price: 10 },
@@ -254,6 +241,7 @@ describe("PATCH /menus/:id/reorder", function () {
 
         const reorderResponse = await request(app)
             .patch("/menus/1/reorder")
+            .set("Authorization", adminAuth)
             .send({ itemIds: [mtm3.id, mtm1.id, mtm2.id] })
 
         expect(reorderResponse.status).toEqual(200)
@@ -276,6 +264,7 @@ describe("PATCH /menus/:id/reorder", function () {
     it("returns 404 when menu does not exist", async function () {
         const response = await request(app)
             .patch("/menus/999/reorder")
+            .set("Authorization", adminAuth)
             .send({ itemIds: [1] })
 
         expect(response.status).toEqual(404)
@@ -285,6 +274,7 @@ describe("PATCH /menus/:id/reorder", function () {
         await getMenu()
         const response = await request(app)
             .patch("/menus/1/reorder")
+            .set("Authorization", adminAuth)
             .send({ itemIds: [999] })
 
         expect(response.status).toEqual(400)
@@ -295,10 +285,12 @@ describe("PATCH /menus/:id/reorder", function () {
         const item1 = await getMenuItem()
         const added = await request(app)
             .post("/menus/1/items")
+            .set("Authorization", adminAuth)
             .send({ menuItems: [{ id: item1.id, price: 10 }] })
 
         const response = await request(app)
             .patch("/menus/1/reorder")
+            .set("Authorization", adminAuth)
             .send({ itemIds: [added.body[0].id, added.body[0].id] })
 
         expect(response.status).toEqual(400)
@@ -312,18 +304,23 @@ describe("DELETE /menus/:menuId/items/:itemId", function () {
 
         const added = await request(app)
             .post("/menus/1/items")
+            .set("Authorization", adminAuth)
             .send({ menuItems: [{ id: item.id, price: 10 }] })
 
         expect(added.status).toEqual(201)
 
-        const delResponse = await request(app).delete(`/menus/1/items/${added.body[0].id}`)
+        const delResponse = await request(app)
+            .delete(`/menus/1/items/${added.body[0].id}`)
+            .set("Authorization", adminAuth)
         expect(delResponse.status).toEqual(200)
 
         const menuResponse = await request(app).get("/menus/1")
         expect(menuResponse.status).toEqual(200)
         expect(menuResponse.body.menuToMenuItems).toEqual([])
 
-        const notFoundResponse = await request(app).delete(`/menus/1/items/${added.body[0].id}`)
+        const notFoundResponse = await request(app)
+            .delete(`/menus/1/items/${added.body[0].id}`)
+            .set("Authorization", adminAuth)
         expect(notFoundResponse.status).toEqual(404)
     })
 
@@ -333,9 +330,12 @@ describe("DELETE /menus/:menuId/items/:itemId", function () {
 
         await request(app)
             .post("/menus/1/items")
+            .set("Authorization", adminAuth)
             .send({ menuItems: [{ id: item.id, price: 10 }] })
 
-        const delResponse = await request(app).delete(`/menuItems/${item.id}`)
+        const delResponse = await request(app)
+            .delete(`/menuItems/${item.id}`)
+            .set("Authorization", adminAuth)
         expect(delResponse.status).toEqual(200)
 
         const menuResponse = await request(app).get("/menus/1")

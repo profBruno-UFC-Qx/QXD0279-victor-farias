@@ -7,10 +7,13 @@ import {
     postUser,
     putUserById,
 } from "../controllers/user.controller.js"
+import { authenticate, requireAdmin } from "../midlewares/auth.js"
 import { validateBody } from "../midlewares/validate.js"
 import { createUserSchema, updateUserSchema } from "../schemas/user.schema.js"
 
 const userRouter = Router()
+
+userRouter.use(authenticate, requireAdmin)
 
 userRouter.get("/", getUsers)
 userRouter.get("/:id", getUserById)

@@ -7,6 +7,7 @@ import {
     postMenuItem,
     putMenuItemById,
 } from "../controllers/menuItem.controller.js"
+import { authenticate, authorize } from "../midlewares/auth.js"
 import { validateBody, validateQuery } from "../midlewares/validate.js"
 import {
     createMenuItemSchema,
@@ -18,9 +19,27 @@ const menuItemRouter = Router()
 
 menuItemRouter.get("/", validateQuery(menuItemQuerySchema), getMenuItems)
 menuItemRouter.get("/:id", getMenuItemById)
-menuItemRouter.post("/", validateBody(createMenuItemSchema), postMenuItem)
-menuItemRouter.delete("/:id", deleteMenuItemById)
-menuItemRouter.put("/:id", validateBody(createMenuItemSchema), putMenuItemById)
-menuItemRouter.patch("/:id", validateBody(updateMenuItemSchema), patchMenuItemById)
+menuItemRouter.post(
+    "/",
+    authenticate,
+    authorize("admin", "moderator", "kitchen"),
+    validateBody(createMenuItemSchema),
+    postMenuItem,
+)
+menuItemRouter.delete("/:id", authenticate, authorize("admin", "moderator"), deleteMenuItemById)
+menuItemRouter.put(
+    "/:id",
+    authenticate,
+    authorize("admin", "moderator", "kitchen"),
+    validateBody(createMenuItemSchema),
+    putMenuItemById,
+)
+menuItemRouter.patch(
+    "/:id",
+    authenticate,
+    authorize("admin", "moderator", "kitchen"),
+    validateBody(updateMenuItemSchema),
+    patchMenuItemById,
+)
 
 export default menuItemRouter

@@ -2,6 +2,9 @@ import request from "supertest"
 import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { MenuStyle } from "../src/database/entities/menuStyle.js"
+import { getAuthHeader } from "./helpers/auth.js"
+
+const adminAuth = getAuthHeader("admin")
 
 async function getMenuStyle() {
     const repo = AppDataSource.getRepository(MenuStyle)
@@ -44,10 +47,13 @@ describe("GET /menuStyles", function () {
 
 describe("POST /menuStyles", function () {
     it("test 0", async function () {
-        const response = await request(app).post("/menuStyles").send({
-            primaryColor: "#111111",
-            secondaryColor: "#222222",
-        })
+        const response = await request(app)
+            .post("/menuStyles")
+            .set("Authorization", adminAuth)
+            .send({
+                primaryColor: "#111111",
+                secondaryColor: "#222222",
+            })
 
         expect(response.status).toEqual(201)
         expect(response.headers["content-type"]).toMatch(/json/)
@@ -75,7 +81,7 @@ describe("POST /menuStyles", function () {
 
     it("test delete", async function () {
         await getMenuStyle()
-        await request(app).delete("/menuStyles/1")
+        await request(app).delete("/menuStyles/1").set("Authorization", adminAuth)
         const response = await request(app).get("/menuStyles")
 
         expect(response.status).toEqual(200)
@@ -86,7 +92,10 @@ describe("POST /menuStyles", function () {
 describe("PATCH /menuStyles/:id", function () {
     it("test 0", async function () {
         await getMenuStyle()
-        const response = await request(app).patch("/menuStyles/1").send({ primaryColor: "#0000FF" })
+        const response = await request(app)
+            .patch("/menuStyles/1")
+            .set("Authorization", adminAuth)
+            .send({ primaryColor: "#0000FF" })
 
         expect(response.status).toEqual(200)
         expect(response.body).toEqual({
@@ -101,12 +110,12 @@ describe("MenuStyle OneToMany Menu", function () {
     it("links multiple menus to one menuStyle", async function () {
         const style = await getMenuStyle()
 
-        const m1 = await request(app).post("/menus").send({
+        const m1 = await request(app).post("/menus").set("Authorization", adminAuth).send({
             name: "Almoço",
             menu_date: "2026-11-29",
             menuStyleId: style.id,
         })
-        const m2 = await request(app).post("/menus").send({
+        const m2 = await request(app).post("/menus").set("Authorization", adminAuth).send({
             name: "Jantar",
             menu_date: "2026-11-29",
             menuStyleId: style.id,

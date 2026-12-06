@@ -2,6 +2,9 @@ import request from "supertest"
 import app from "../src/app.js"
 import { AppDataSource } from "../src/database/data-source.js"
 import { MenuItem } from "../src/database/entities/menuItem.js"
+import { getAuthHeader } from "./helpers/auth.js"
+
+const adminAuth = getAuthHeader("admin")
 
 async function getMenuItem() {
     const repo = AppDataSource.getRepository(MenuItem)
@@ -45,7 +48,7 @@ describe("GET /", function () {
 
 describe("GET /users", function () {
     it("test 0", async function () {
-        const response = await request(app).get("/users")
+        const response = await request(app).get("/users").set("Authorization", adminAuth)
 
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
@@ -53,7 +56,7 @@ describe("GET /users", function () {
     })
 
     it("creates user with email", async function () {
-        const response = await request(app).post("/users").send({
+        const response = await request(app).post("/users").set("Authorization", adminAuth).send({
             firstName: "Joao",
             lastName: "Silva",
             email: "joao@example.com",
@@ -73,7 +76,7 @@ describe("GET /users", function () {
     })
 
     it("creates user with explicit role", async function () {
-        const response = await request(app).post("/users").send({
+        const response = await request(app).post("/users").set("Authorization", adminAuth).send({
             firstName: "Maria",
             lastName: "Chef",
             email: "maria@example.com",
@@ -87,7 +90,7 @@ describe("GET /users", function () {
     })
 
     it("returns 400 when user role is invalid", async function () {
-        const response = await request(app).post("/users").send({
+        const response = await request(app).post("/users").set("Authorization", adminAuth).send({
             firstName: "Carlos",
             lastName: "Souza",
             email: "carlos@example.com",
@@ -101,7 +104,7 @@ describe("GET /users", function () {
     })
 
     it("returns 400 when user email is invalid", async function () {
-        const response = await request(app).post("/users").send({
+        const response = await request(app).post("/users").set("Authorization", adminAuth).send({
             firstName: "Joao",
             lastName: "Silva",
             email: "email-invalido",
@@ -156,11 +159,14 @@ describe("GET /menuItems", function () {
 
 describe("POST /menuItems", function () {
     it("test 0", async function () {
-        const response = await request(app).post("/menuItems").send({
-            name: "test",
-            description: "test",
-            price: 2,
-        })
+        const response = await request(app)
+            .post("/menuItems")
+            .set("Authorization", adminAuth)
+            .send({
+                name: "test",
+                description: "test",
+                price: 2,
+            })
 
         expect(response.status).toEqual(201)
         expect(response.headers["content-type"]).toMatch(/json/)
@@ -212,7 +218,7 @@ describe("POST /menuItems", function () {
 
     it("test 2", async function () {
         await getMenuItem()
-        await request(app).delete("/menuItems/1")
+        await request(app).delete("/menuItems/1").set("Authorization", adminAuth)
         const response = await request(app).get("/menuItems")
 
         expect(response.status).toEqual(200)
@@ -226,7 +232,10 @@ describe("POST /menuItems", function () {
 describe("PATCH /menuItems/:id", function () {
     it("test 0", async function () {
         await getMenuItem()
-        const response = await request(app).patch("/menuItems/1").send({ price: 5 })
+        const response = await request(app)
+            .patch("/menuItems/1")
+            .set("Authorization", adminAuth)
+            .send({ price: 5 })
         const responseGet = await request(app).get("/menuItems/1")
 
         expect(response.status).toEqual(200)

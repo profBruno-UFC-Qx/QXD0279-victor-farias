@@ -8,6 +8,7 @@ import {
     putCategoryById,
     reorderCategories,
 } from "../controllers/category.controller.js"
+import { authenticate, authorize } from "../midlewares/auth.js"
 import { validateBody } from "../midlewares/validate.js"
 import {
     createCategorySchema,
@@ -18,11 +19,35 @@ import {
 const categoryRouter = Router()
 
 categoryRouter.get("/", getCategories)
-categoryRouter.patch("/reorder", validateBody(reorderCategoriesSchema), reorderCategories)
+categoryRouter.patch(
+    "/reorder",
+    authenticate,
+    authorize("admin", "moderator"),
+    validateBody(reorderCategoriesSchema),
+    reorderCategories,
+)
 categoryRouter.get("/:id", getCategoryById)
-categoryRouter.post("/", validateBody(createCategorySchema), postCategory)
-categoryRouter.put("/:id", validateBody(createCategorySchema), putCategoryById)
-categoryRouter.patch("/:id", validateBody(updateCategorySchema), patchCategoryById)
-categoryRouter.delete("/:id", deleteCategoryById)
+categoryRouter.post(
+    "/",
+    authenticate,
+    authorize("admin", "moderator"),
+    validateBody(createCategorySchema),
+    postCategory,
+)
+categoryRouter.put(
+    "/:id",
+    authenticate,
+    authorize("admin", "moderator"),
+    validateBody(createCategorySchema),
+    putCategoryById,
+)
+categoryRouter.patch(
+    "/:id",
+    authenticate,
+    authorize("admin", "moderator"),
+    validateBody(updateCategorySchema),
+    patchCategoryById,
+)
+categoryRouter.delete("/:id", authenticate, authorize("admin", "moderator"), deleteCategoryById)
 
 export default categoryRouter
