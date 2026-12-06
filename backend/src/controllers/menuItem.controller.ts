@@ -37,7 +37,9 @@ export async function postMenuItem(req: any, res: any) {
     }
 
     if (req.body.categoryId !== undefined) {
-        menuItem.category = req.body.categoryId ? ({ id: Number(req.body.categoryId) } as Category) : null
+        menuItem.category = req.body.categoryId
+            ? ({ id: Number(req.body.categoryId) } as Category)
+            : null
     }
 
     const menuItemDB = await menuItemService.postMenuItem(menuItem)
@@ -61,7 +63,9 @@ export async function putMenuItemById(req: any, res: any) {
         }
 
         if (req.body.categoryId !== undefined) {
-            payload.category = req.body.categoryId ? ({ id: Number(req.body.categoryId) } as Category) : null
+            payload.category = req.body.categoryId
+                ? ({ id: Number(req.body.categoryId) } as Category)
+                : null
         }
 
         const menuItem = await menuItemService.putMenuItemById(req.params.id, payload as MenuItem)
@@ -80,7 +84,9 @@ export async function patchMenuItemById(req: any, res: any) {
         const payload = { ...req.body }
 
         if (payload.categoryId !== undefined) {
-            payload.category = payload.categoryId ? ({ id: Number(payload.categoryId) } as Category) : null
+            payload.category = payload.categoryId
+                ? ({ id: Number(payload.categoryId) } as Category)
+                : null
             delete payload.categoryId
         }
 

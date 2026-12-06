@@ -15,7 +15,10 @@ export default class MenuService {
         const menus = await this.repository.find({
             take: query.limit,
             skip: query.skip,
-            relations: { menuToMenuItems: { menuItem: { category: true, tags: true } }, menuStyle: true },
+            relations: {
+                menuToMenuItems: { menuItem: { category: true, tags: true } },
+                menuStyle: true,
+            },
             order: { menuToMenuItems: { position: "ASC" } },
         })
 
@@ -25,7 +28,10 @@ export default class MenuService {
     async getMenuById(id: number): Promise<Menu | null> {
         const menu = await this.repository.findOne({
             where: { id },
-            relations: { menuToMenuItems: { menuItem: { category: true, tags: true } }, menuStyle: true },
+            relations: {
+                menuToMenuItems: { menuItem: { category: true, tags: true } },
+                menuStyle: true,
+            },
             order: { menuToMenuItems: { position: "ASC" } },
         })
 
@@ -135,7 +141,7 @@ export default class MenuService {
 
     async reorderMenuItems(
         menuId: number,
-        itemIds: number[]
+        itemIds: number[],
     ): Promise<
         | { status: "not_found" }
         | { status: "invalid_items"; message: string }

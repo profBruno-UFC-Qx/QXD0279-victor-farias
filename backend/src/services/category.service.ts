@@ -70,10 +70,9 @@ export default class CategoryService {
     }
 
     async reorderCategories(
-        categoryIds: number[]
+        categoryIds: number[],
     ): Promise<
-        | { status: "invalid_categories"; message: string }
-        | { status: "ok"; categories: Category[] }
+        { status: "invalid_categories"; message: string } | { status: "ok"; categories: Category[] }
     > {
         const uniqueIds = new Set(categoryIds)
         if (uniqueIds.size !== categoryIds.length) {

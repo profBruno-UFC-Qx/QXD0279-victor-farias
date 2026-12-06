@@ -27,12 +27,7 @@
       icon="category"
       @click="onAddCategory"
     />
-    <q-btn
-      color="primary"
-      label="Adicionar Item"
-      icon="add"
-      @click="onAdd"
-    />
+    <q-btn color="primary" label="Adicionar Item" icon="add" @click="onAdd" />
   </div>
 </template>
 

@@ -14,7 +14,7 @@ export const addMenuItemsSchema = z.object({
             z.object({
                 id: z.number().int().positive(),
                 price: z.number().nonnegative(),
-            })
+            }),
         )
         .min(1),
 })

@@ -131,7 +131,10 @@ async function saveCategory(payload: CategoryPayload) {
     isSubmitting.value = true;
     try {
       if (selectedCategory.value) {
-        await categoryService.updateCategory(selectedCategory.value.id, payload);
+        await categoryService.updateCategory(
+          selectedCategory.value.id,
+          payload
+        );
         quasar.notify({ type: "positive", message: "Categoria atualizada!" });
       } else {
         await categoryService.createCategory(payload);

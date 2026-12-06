@@ -149,9 +149,7 @@ const uncategorizedItems = computed(() =>
 );
 
 function getItemsByCategory(categoryId: number): MenuToMenuItem[] {
-  return items.value.filter(
-    item => item.menuItem.category?.id === categoryId
-  );
+  return items.value.filter(item => item.menuItem.category?.id === categoryId);
 }
 
 function getMenuId(): number {
@@ -228,7 +226,9 @@ async function fetchTags() {
 
 async function openEditItemDialog(item: MenuToMenuItem) {
   try {
-    selectedItem.value = await menuItemService.getMenuItemById(item.menuItem.id);
+    selectedItem.value = await menuItemService.getMenuItemById(
+      item.menuItem.id
+    );
     showEditItemDialog.value = true;
   } catch (error) {
     const message =

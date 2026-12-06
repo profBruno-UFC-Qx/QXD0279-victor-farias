@@ -86,9 +86,7 @@ describe("POST /menuStyles", function () {
 describe("PATCH /menuStyles/:id", function () {
     it("test 0", async function () {
         await getMenuStyle()
-        const response = await request(app)
-            .patch("/menuStyles/1")
-            .send({ primaryColor: "#0000FF" })
+        const response = await request(app).patch("/menuStyles/1").send({ primaryColor: "#0000FF" })
 
         expect(response.status).toEqual(200)
         expect(response.body).toEqual({

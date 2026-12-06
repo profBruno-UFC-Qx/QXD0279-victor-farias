@@ -5,7 +5,11 @@ import type { Repository } from "typeorm"
 export default class MenuItemService {
     repository: Repository<MenuItem> = menuItemRepository
 
-    async getMenuItems(query: { limit?: number; skip?: number; categoryId?: number }): Promise<MenuItem[]> {
+    async getMenuItems(query: {
+        limit?: number
+        skip?: number
+        categoryId?: number
+    }): Promise<MenuItem[]> {
         const where = query.categoryId ? { category: { id: Number(query.categoryId) } } : undefined
 
         const menuItems = await this.repository.find({

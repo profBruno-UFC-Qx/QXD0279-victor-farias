@@ -121,7 +121,7 @@ export async function deleteMenuItemFromMenu(req: any, res: any) {
     try {
         const result = await menuService.deleteMenuItemFromMenu(
             Number(req.params.menuId),
-            Number(req.params.itemId)
+            Number(req.params.itemId),
         )
 
         if (!result) return res.status(404).json({ message: "MenuItem not found in menu" })

@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToMany, ManyToOne, JoinTable } from "typeorm"
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    OneToMany,
+    ManyToMany,
+    ManyToOne,
+    JoinTable,
+} from "typeorm"
 import { MenuToMenuItem } from "./menuToMenuItem.js"
 import { Tag } from "./tag.js"
 import { Category } from "./category.js"

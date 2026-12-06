@@ -72,10 +72,7 @@ import {
   type MenuItem,
   type MenuItemPayload
 } from "@/services/menuItem.service";
-import {
-  categoryService,
-  type Category
-} from "@/services/category.service";
+import { categoryService, type Category } from "@/services/category.service";
 import { tagService, type Tag } from "@/services/tag.service";
 
 const quasar = useQuasar();
