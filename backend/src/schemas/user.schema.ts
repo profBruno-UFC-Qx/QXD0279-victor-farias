@@ -12,3 +12,12 @@ export const createUserSchema = z.object({
 })
 
 export const updateUserSchema = createUserSchema.partial()
+
+export const userQuerySchema = z.object({
+    limit: z.coerce.number().int().positive().optional(),
+    skip: z.coerce.number().int().nonnegative().optional(),
+    name: z.string().trim().optional(),
+    search: z.string().trim().optional(),
+})
+
+export type UserQuery = z.infer<typeof userQuerySchema>

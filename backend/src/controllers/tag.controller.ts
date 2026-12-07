@@ -1,10 +1,10 @@
-import { Tag } from "../database/entities/tag.js"
-import TagService from "../services/tag.service.js"
+import { Tag } from "../database/entities/tag.ts"
+import TagService from "../services/tag.service.ts"
 
 const tagService = new TagService()
 
 export async function getTags(req: any, res: any) {
-    const tags = await tagService.getTags(req.query)
+    const tags = await tagService.getTags(res.locals.query)
 
     return res.json({ tags })
 }

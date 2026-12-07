@@ -1,9 +1,9 @@
 import request from "supertest"
-import app from "../src/app.js"
-import { AppDataSource } from "../src/database/data-source.js"
-import { Menu } from "../src/database/entities/menu.js"
-import { MenuItem } from "../src/database/entities/menuItem.js"
-import { createUserAndGetToken, getAuthHeader } from "./helpers/auth.js"
+import app from "../src/app.ts"
+import { AppDataSource } from "../src/database/data-source.ts"
+import { Menu } from "../src/database/entities/menu.ts"
+import { MenuItem } from "../src/database/entities/menuItem.ts"
+import { createUserAndGetToken, getAuthHeader } from "./helpers/auth.ts"
 
 const adminAuth = getAuthHeader("admin")
 
@@ -53,6 +53,23 @@ describe("GET /menus", function () {
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
         expect(response.body).toEqual({ menus: [] })
+    })
+
+    it("filters menus by name using LIKE", async function () {
+        await request(app)
+            .post("/menus")
+            .set("Authorization", adminAuth)
+            .send({ name: "Cardápio de Almoço", menu_date: "2026-12-06" })
+        await request(app)
+            .post("/menus")
+            .set("Authorization", adminAuth)
+            .send({ name: "Cardápio de Jantar", menu_date: "2026-12-06" })
+
+        const response = await request(app).get("/menus?name=jantar")
+
+        expect(response.status).toEqual(200)
+        expect(response.body.menus).toHaveLength(1)
+        expect(response.body.menus[0].name).toEqual("Cardápio de Jantar")
     })
 })
 

@@ -1,18 +1,27 @@
-import { User } from "../database/entities/user.js"
-import userRepository from "../repositories/user.repository.js"
+import { User } from "../database/entities/user.ts"
+import userRepository from "../repositories/user.repository.ts"
+import type { UserQuery } from "../schemas/user.schema.ts"
 import bcrypt from "bcrypt"
-import type { Repository } from "typeorm"
+import { Like, type Repository } from "typeorm"
 
 export default class UserService {
     repository: Repository<User> = userRepository
 
-    async getUsers(query: { limit: number; skip: number }): Promise<User[]> {
-        const users = await this.repository.find({
-            take: query.limit,
-            skip: query.skip,
-        })
+    async getUsers(query: UserQuery = {}): Promise<User[]> {
+        const searchTerm = query.name || query.search
 
-        return users
+        return this.repository.find({
+            ...(searchTerm && {
+                where: [
+                    { firstName: Like(`%${searchTerm}%`) },
+                    { lastName: Like(`%${searchTerm}%`) },
+                    { username: Like(`%${searchTerm}%`) },
+                    { email: Like(`%${searchTerm}%`) },
+                ],
+            }),
+            ...(query.limit !== undefined && { take: query.limit }),
+            ...(query.skip !== undefined && { skip: query.skip }),
+        })
     }
 
     async getUserById(id: number): Promise<User | null> {

@@ -1,8 +1,8 @@
 import request from "supertest"
-import app from "../src/app.js"
-import { AppDataSource } from "../src/database/data-source.js"
-import { Tag } from "../src/database/entities/tag.js"
-import { getAuthHeader } from "./helpers/auth.js"
+import app from "../src/app.ts"
+import { AppDataSource } from "../src/database/data-source.ts"
+import { Tag } from "../src/database/entities/tag.ts"
+import { getAuthHeader } from "./helpers/auth.ts"
 
 const adminAuth = getAuthHeader("admin")
 
@@ -41,6 +41,20 @@ describe("GET /tags", function () {
         expect(response.status).toEqual(200)
         expect(response.headers["content-type"]).toMatch(/json/)
         expect(response.body).toEqual({ tags: [] })
+    })
+
+    it("filters tags by name using LIKE", async function () {
+        await request(app)
+            .post("/tags")
+            .set("Authorization", adminAuth)
+            .send({ name: "Vegetariano" })
+        await request(app).post("/tags").set("Authorization", adminAuth).send({ name: "Picante" })
+
+        const response = await request(app).get("/tags?name=veg")
+
+        expect(response.status).toEqual(200)
+        expect(response.body.tags).toHaveLength(1)
+        expect(response.body.tags[0].name).toEqual("Vegetariano")
     })
 })
 

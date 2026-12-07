@@ -1,11 +1,11 @@
-import { Menu } from "../database/entities/menu.js"
-import { MenuStyle } from "../database/entities/menuStyle.js"
-import MenuService from "../services/menu.service.js"
+import { Menu } from "../database/entities/menu.ts"
+import { MenuStyle } from "../database/entities/menuStyle.ts"
+import MenuService from "../services/menu.service.ts"
 
 const menuService = new MenuService()
 
 export async function getMenus(req: any, res: any) {
-    const menus = await menuService.getMenus(req.query)
+    const menus = await menuService.getMenus(res.locals.query)
 
     return res.json({ menus })
 }

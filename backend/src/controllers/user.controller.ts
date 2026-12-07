@@ -1,10 +1,10 @@
-import { User } from "../database/entities/user.js"
-import UserService from "../services/user.service.js"
+import { User } from "../database/entities/user.ts"
+import UserService from "../services/user.service.ts"
 
 const userService = new UserService()
 
 export async function getUsers(req: any, res: any) {
-    const users = await userService.getUsers(req.query)
+    const users = await userService.getUsers(res.locals.query)
 
     return res.json({ users })
 }

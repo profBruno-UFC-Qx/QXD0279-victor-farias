@@ -6,14 +6,14 @@ import {
     patchTagById,
     postTag,
     putTagById,
-} from "../controllers/tag.controller.js"
-import { authenticate, authorize } from "../midlewares/auth.js"
-import { validateBody } from "../midlewares/validate.js"
-import { createTagSchema, updateTagSchema } from "../schemas/tag.schema.js"
+} from "../controllers/tag.controller.ts"
+import { authenticate, authorize } from "../midlewares/auth.ts"
+import { validateBody, validateQuery } from "../midlewares/validate.ts"
+import { createTagSchema, tagQuerySchema, updateTagSchema } from "../schemas/tag.schema.ts"
 
 const tagRouter = Router()
 
-tagRouter.get("/", getTags)
+tagRouter.get("/", validateQuery(tagQuerySchema), getTags)
 tagRouter.get("/:id", getTagById)
 tagRouter.post(
     "/",

@@ -1,20 +1,26 @@
-import { In, type FindOptionsRelations, type Repository } from "typeorm"
-import { AppDataSource } from "../database/data-source.js"
-import type { Category } from "../database/entities/category.js"
-import { Menu } from "../database/entities/menu.js"
-import { MenuItem } from "../database/entities/menuItem.js"
-import { MenuToMenuItem } from "../database/entities/menuToMenuItem.js"
-import menuRepository from "../repositories/menu.repository.js"
-import menuToMenuItemRepository from "../repositories/menuToMenuItem.repository.js"
+import { In, Like, type FindOptionsRelations, type Repository } from "typeorm"
+import { AppDataSource } from "../database/data-source.ts"
+import type { Category } from "../database/entities/category.ts"
+import { Menu } from "../database/entities/menu.ts"
+import { MenuItem } from "../database/entities/menuItem.ts"
+import { MenuToMenuItem } from "../database/entities/menuToMenuItem.ts"
+import menuRepository from "../repositories/menu.repository.ts"
+import menuToMenuItemRepository from "../repositories/menuToMenuItem.repository.ts"
+import type { MenuQuery } from "../schemas/menu.schema.ts"
 
 export default class MenuService {
     repository: Repository<Menu> = menuRepository
     repositoryMenuToMenuItem = menuToMenuItemRepository
 
-    async getMenus(query: { limit: number; skip: number }): Promise<Menu[]> {
-        const menus = await this.repository.find({
-            take: query.limit,
-            skip: query.skip,
+    async getMenus(query: MenuQuery = {}): Promise<Menu[]> {
+        const searchTerm = query.name || query.search
+
+        return this.repository.find({
+            where: {
+                ...(searchTerm && { name: Like(`%${searchTerm}%`) }),
+            },
+            ...(query.limit !== undefined && { take: query.limit }),
+            ...(query.skip !== undefined && { skip: query.skip }),
             relations: {
                 menuToMenuItems: { menuItem: { tags: true }, category: true },
                 categories: true,
@@ -25,8 +31,6 @@ export default class MenuService {
                 categories: { position: "ASC", id: "ASC" },
             },
         })
-
-        return menus
     }
 
     async getMenuById(id: number): Promise<Menu | null> {

@@ -1,17 +1,21 @@
-import { Tag } from "../database/entities/tag.js"
-import tagRepository from "../repositories/tag.repository.js"
-import type { Repository } from "typeorm"
+import { Like, type Repository } from "typeorm"
+import { Tag } from "../database/entities/tag.ts"
+import tagRepository from "../repositories/tag.repository.ts"
+import type { TagQuery } from "../schemas/tag.schema.ts"
 
 export default class TagService {
     repository: Repository<Tag> = tagRepository
 
-    async getTags(query: { limit: number; skip: number }): Promise<Tag[]> {
-        const tags = await this.repository.find({
-            take: query.limit,
-            skip: query.skip,
-        })
+    async getTags(query: TagQuery = {}): Promise<Tag[]> {
+        const searchTerm = query.name || query.search
 
-        return tags
+        return this.repository.find({
+            where: {
+                ...(searchTerm && { name: Like(`%${searchTerm}%`) }),
+            },
+            ...(query.limit !== undefined && { take: query.limit }),
+            ...(query.skip !== undefined && { skip: query.skip }),
+        })
     }
 
     async getTagById(id: number): Promise<Tag | null> {

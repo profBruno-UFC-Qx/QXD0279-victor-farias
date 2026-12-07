@@ -28,3 +28,12 @@ export const updateMenuItemInMenuSchema = z.object({
 export const reorderMenuSchema = z.object({
     itemIds: z.array(z.number().int().positive()).min(1),
 })
+
+export const menuQuerySchema = z.object({
+    limit: z.coerce.number().int().positive().optional(),
+    skip: z.coerce.number().int().nonnegative().optional(),
+    name: z.string().trim().optional(),
+    search: z.string().trim().optional(),
+})
+
+export type MenuQuery = z.infer<typeof menuQuerySchema>

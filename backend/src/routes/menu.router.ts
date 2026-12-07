@@ -11,20 +11,21 @@ import {
     postMenuItemToMenu,
     putMenuById,
     reorderMenuItems,
-} from "../controllers/menu.controller.js"
-import { authenticate, authorize, requireAdmin } from "../midlewares/auth.js"
-import { validateBody } from "../midlewares/validate.js"
+} from "../controllers/menu.controller.ts"
+import { authenticate, authorize, requireAdmin } from "../midlewares/auth.ts"
+import { validateBody, validateQuery } from "../midlewares/validate.ts"
 import {
     addMenuItemsSchema,
     createMenuSchema,
+    menuQuerySchema,
     reorderMenuSchema,
     updateMenuItemInMenuSchema,
     updateMenuSchema,
-} from "../schemas/menu.schema.js"
+} from "../schemas/menu.schema.ts"
 
 const menuRouter = Router()
 
-menuRouter.get("/", getMenus)
+menuRouter.get("/", validateQuery(menuQuerySchema), getMenus)
 menuRouter.get("/:id", getMenuById)
 menuRouter.post(
     "/",
