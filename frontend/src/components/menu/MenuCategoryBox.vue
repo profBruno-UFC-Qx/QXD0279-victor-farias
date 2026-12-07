@@ -43,6 +43,18 @@
       </div>
 
       <q-list v-else bordered separator>
+        <q-item
+          dense
+          class="bg-grey-1 text-caption text-weight-bold text-grey-7 gt-sm"
+        >
+          <div class="row items-center full-width q-col-gutter-sm">
+            <div class="col-5">Produto</div>
+            <div class="col-2 text-right">Valor Real</div>
+            <div class="col-2 text-right">No Cardápio</div>
+            <div class="col-3 text-right">Ações</div>
+          </div>
+        </q-item>
+
         <MenuDetailItem
           v-for="(item, index) in items"
           :key="item.id"

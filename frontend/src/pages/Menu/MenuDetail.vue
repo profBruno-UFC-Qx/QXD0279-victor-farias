@@ -58,16 +58,15 @@
     <AddMenuItemDialog
       v-model="showAddDialog"
       :loading="isSubmitting"
-      :available-items="availableItems"
       :available-categories="categories"
       @submit="addItem"
     />
 
-    <MenuItemDialog
+    <EditMenuItemDialog
       v-model="showEditItemDialog"
       :loading="isSavingItem"
-      :menu-item="selectedItem"
-      :available-tags="tags"
+      :menu-entry="selectedMenuEntry"
+      :available-categories="categories"
       @submit="saveEditedItem"
     />
 
@@ -96,7 +95,7 @@ import MenuCategoryBox from "@/components/menu/MenuCategoryBox.vue";
 import AddMenuItemDialog, {
   type AddMenuItemSubmit
 } from "@/components/menu/AddMenuItemDialog.vue";
-import MenuItemDialog from "@/components/menuItem/MenuItemDialog.vue";
+import EditMenuItemDialog from "@/components/menu/EditMenuItemDialog.vue";
 import CategoryDialog from "@/components/category/CategoryDialog.vue";
 import MenuStyleDialog from "@/components/menu/MenuStyleDialog.vue";
 import { getAuthToken } from "@/services/api";
@@ -112,23 +111,16 @@ import {
 import {
   menuService,
   type Menu,
-  type MenuToMenuItem
+  type MenuToMenuItem,
+  type UpdateMenuItemInMenuPayload
 } from "@/services/menu.service";
-import {
-  menuItemService,
-  type MenuItem,
-  type MenuItemPayload
-} from "@/services/menuItem.service";
-import { tagService, type Tag } from "@/services/tag.service";
 
 const quasar = useQuasar();
 const route = useRoute();
 const router = useRouter();
 
 const menu = ref<Menu | null>(null);
-const availableItems = ref<MenuItem[]>([]);
 const categories = ref<Category[]>([]);
-const tags = ref<Tag[]>([]);
 const loading = ref(true);
 const isReordering = ref(false);
 const showAddDialog = ref(false);
@@ -137,7 +129,7 @@ const showCategoryDialog = ref(false);
 const isSavingCategory = ref(false);
 const showEditItemDialog = ref(false);
 const isSavingItem = ref(false);
-const selectedItem = ref<MenuItem | null>(null);
+const selectedMenuEntry = ref<MenuToMenuItem | null>(null);
 const showStyleDialog = ref(false);
 const isSavingStyle = ref(false);
 
@@ -193,16 +185,6 @@ async function fetchMenu() {
   }
 }
 
-async function fetchAvailableItems() {
-  try {
-    availableItems.value = await menuItemService.getMenuItems();
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Erro ao buscar pratos";
-    quasar.notify({ type: "negative", message });
-  }
-}
-
 async function fetchCategories() {
   try {
     categories.value = await categoryService.getCategories({
@@ -215,46 +197,36 @@ async function fetchCategories() {
   }
 }
 
-async function fetchTags() {
-  try {
-    tags.value = await tagService.getTags();
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Erro ao buscar tags";
-    quasar.notify({ type: "negative", message });
-  }
+function openEditItemDialog(item: MenuToMenuItem) {
+  selectedMenuEntry.value = item;
+  showEditItemDialog.value = true;
 }
 
-async function openEditItemDialog(item: MenuToMenuItem) {
-  try {
-    selectedItem.value = await menuItemService.getMenuItemById(
-      item.menuItem.id
-    );
-    showEditItemDialog.value = true;
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Erro ao buscar prato";
-    quasar.notify({ type: "negative", message });
-  }
-}
-
-async function saveEditedItem(payload: MenuItemPayload) {
-  if (!payload.name || !payload.description || payload.price <= 0) {
+async function saveEditedItem(payload: UpdateMenuItemInMenuPayload) {
+  if (payload.price === undefined || payload.price <= 0) {
     quasar.notify({
       type: "warning",
-      message: "Preencha o nome, a descrição e um preço válido"
+      message: "Informe um preço válido"
     });
-  } else if (selectedItem.value) {
+  } else if (selectedMenuEntry.value) {
     isSavingItem.value = true;
     try {
-      await menuItemService.updateMenuItem(selectedItem.value.id, payload);
-      quasar.notify({ type: "positive", message: "Prato atualizado!" });
+      await menuService.updateMenuItemInMenu(
+        getMenuId(),
+        selectedMenuEntry.value.id,
+        payload
+      );
+      quasar.notify({
+        type: "positive",
+        message: "Item atualizado no cardápio!"
+      });
       showEditItemDialog.value = false;
       await fetchMenu();
-      await fetchAvailableItems();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Erro ao editar prato";
+        error instanceof Error
+          ? error.message
+          : "Erro ao editar item no cardápio";
       quasar.notify({ type: "negative", message });
     } finally {
       isSavingItem.value = false;
@@ -462,8 +434,6 @@ async function saveMenuStyle(payload: MenuStylePayload) {
 
 onMounted(() => {
   fetchMenu();
-  fetchAvailableItems();
   fetchCategories();
-  fetchTags();
 });
 </script>

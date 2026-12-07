@@ -17,7 +17,7 @@
     </q-item-section>
 
     <q-item-section side>
-      <q-item-label>R$ {{ menuItem.price }}</q-item-label>
+      <q-item-label>R$ {{ formatPrice(menuItem.price) }}</q-item-label>
     </q-item-section>
 
     <q-item-section side>
@@ -47,6 +47,10 @@ const emit = defineEmits<{
   edit: [menuItem: MenuItem];
   delete: [menuItem: MenuItem];
 }>();
+
+function formatPrice(value: number): string {
+  return Number(value).toFixed(2).replace(".", ",");
+}
 
 function onEdit() {
   emit("edit", props.menuItem);
