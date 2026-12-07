@@ -1,19 +1,38 @@
-# Frontend
+# Restaurant (restaurant-frontend)
 
-Aqui devem ficar os arquivos HTML, CSS e Javascript ou Typescript
+## Install the dependencies
 
-> [!IMPORTANT]
-> Separar os arquivos em pastas é uma boa prática. 
+```bash
+pnpm install
+# or: yarn/npm/bun install
+```
 
- ``` 
-├── index.html
-├── css
-│   ├── dialog.css
-│   └── layout.css
-├── js
-│   ├── pagina1.js
-│   └── pagina2.js
-└── paginas
-    ├── pagina1.html
-    └── pagina2.html
- ```
+### Start the app in development mode (HMR, error reporting, etc.)
+
+```bash
+quasar dev
+```
+
+### Format & Lint the files
+
+```bash
+pnpm run lint
+# or: yarn/npm/bun run lint
+```
+
+...or just check formatting & linting:
+
+```bash
+pnpm run lint:check
+# or: yarn/npm/bun run lint:check
+```
+
+### Build the app for production
+
+```bash
+quasar build
+```
+
+### Customize the configuration
+
+See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).
