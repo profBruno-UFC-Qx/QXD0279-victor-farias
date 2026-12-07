@@ -11,6 +11,21 @@
       />
     </div>
 
+    <q-input
+      v-model="searchQuery"
+      outlined
+      dense
+      clearable
+      debounce="300"
+      placeholder="Pesquisar tags por nome..."
+      class="q-mb-md"
+      @update:model-value="onSearchChange"
+    >
+      <template #prepend>
+        <q-icon name="search" />
+      </template>
+    </q-input>
+
     <div v-if="loading" class="flex flex-center q-pa-xl">
       <q-spinner color="primary" size="3em" />
     </div>
@@ -76,6 +91,7 @@ const tags = ref<Tag[]>([]);
 const loading = ref(true);
 const page = ref(1);
 const hasNextPage = ref(false);
+const searchQuery = ref<string | null>("");
 
 const showDialog = ref(false);
 const isSubmitting = ref(false);
@@ -99,9 +115,11 @@ async function fetchTags() {
       await router.push("/");
     } else {
       const skip = (page.value - 1) * pageSize;
+      const term = searchQuery.value?.trim() || undefined;
       const items = await tagService.getTags({
         limit: pageSize + 1,
-        skip
+        skip,
+        ...(term ? { name: term } : {})
       });
       hasNextPage.value = items.length > pageSize;
       tags.value = items.slice(0, pageSize);
@@ -113,6 +131,11 @@ async function fetchTags() {
   } finally {
     loading.value = false;
   }
+}
+
+function onSearchChange() {
+  page.value = 1;
+  void fetchTags();
 }
 
 function onPageChange(newPage: number) {

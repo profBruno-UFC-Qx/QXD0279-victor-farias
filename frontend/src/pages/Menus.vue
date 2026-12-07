@@ -11,6 +11,21 @@
       />
     </div>
 
+    <q-input
+      v-model="searchQuery"
+      outlined
+      dense
+      clearable
+      debounce="300"
+      placeholder="Pesquisar cardápios por nome..."
+      class="q-mb-md"
+      @update:model-value="fetchMenus"
+    >
+      <template #prepend>
+        <q-icon name="search" />
+      </template>
+    </q-input>
+
     <div v-if="loading" class="flex flex-center q-pa-xl">
       <q-spinner color="primary" size="3em" />
     </div>
@@ -59,6 +74,7 @@ const authStore = useAuthStore();
 
 const menus = ref<Menu[]>([]);
 const loading = ref(true);
+const searchQuery = ref<string | null>("");
 
 const showCreateDialog = ref(false);
 const isSubmitting = ref(false);
@@ -78,7 +94,10 @@ async function fetchMenus() {
     if (!token) {
       await router.push("/");
     } else {
-      menus.value = await menuService.getMenus();
+      const term = searchQuery.value?.trim() || undefined;
+      menus.value = await menuService.getMenus(
+        term ? { name: term } : undefined
+      );
     }
   } catch (error) {
     const message =

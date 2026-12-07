@@ -45,18 +45,41 @@ export interface UpdateMenuItemInMenuPayload {
   categoryId?: number | null;
 }
 
+export interface MenusQuery {
+  limit?: number;
+  skip?: number;
+  name?: string;
+}
+
 interface MenusResponse {
   menus?: Menu[];
 }
 
-export async function getMenus(): Promise<Menu[]> {
-  const data = await apiRequest<MenusResponse | Menu[]>(
-    API_ENDPOINTS.menus.base,
-    {
-      method: "GET",
-      errorMessage: "Erro ao buscar cardápios"
-    }
-  );
+function buildQueryString(query?: MenusQuery): string {
+  const params = new URLSearchParams();
+
+  if (query?.limit !== undefined) {
+    params.set("limit", String(query.limit));
+  }
+
+  if (query?.skip !== undefined) {
+    params.set("skip", String(query.skip));
+  }
+
+  if (query?.name && query.name.trim() !== "") {
+    params.set("name", query.name.trim());
+  }
+
+  const queryString = params.toString();
+  return queryString ? `?${queryString}` : "";
+}
+
+export async function getMenus(query?: MenusQuery): Promise<Menu[]> {
+  const endpoint = `${API_ENDPOINTS.menus.base}${buildQueryString(query)}`;
+  const data = await apiRequest<MenusResponse | Menu[]>(endpoint, {
+    method: "GET",
+    errorMessage: "Erro ao buscar cardápios"
+  });
 
   if (Array.isArray(data)) {
     return data;

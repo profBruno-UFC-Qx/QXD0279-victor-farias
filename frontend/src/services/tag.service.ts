@@ -12,6 +12,7 @@ export interface TagPayload {
 export interface TagsQuery {
   limit?: number;
   skip?: number;
+  name?: string;
 }
 
 interface TagsResponse {
@@ -27,6 +28,10 @@ function buildQueryString(query?: TagsQuery): string {
 
   if (query?.skip !== undefined) {
     params.set("skip", String(query.skip));
+  }
+
+  if (query?.name && query.name.trim() !== "") {
+    params.set("name", query.name.trim());
   }
 
   const queryString = params.toString();

@@ -11,6 +11,21 @@
       />
     </div>
 
+    <q-input
+      v-model="searchQuery"
+      outlined
+      dense
+      clearable
+      debounce="300"
+      placeholder="Pesquisar usuários por nome, username ou e-mail..."
+      class="q-mb-md"
+      @update:model-value="onSearchChange"
+    >
+      <template #prepend>
+        <q-icon name="search" />
+      </template>
+    </q-input>
+
     <div v-if="loading" class="flex flex-center q-pa-xl">
       <q-spinner color="primary" size="3em" />
     </div>
@@ -81,6 +96,7 @@ const users = ref<User[]>([]);
 const loading = ref(true);
 const page = ref(1);
 const hasNextPage = ref(false);
+const searchQuery = ref<string | null>("");
 
 const showDialog = ref(false);
 const isSubmitting = ref(false);
@@ -104,9 +120,11 @@ async function fetchUsers() {
       await router.push("/");
     } else {
       const skip = (page.value - 1) * pageSize;
+      const term = searchQuery.value?.trim() || undefined;
       const items = await userService.getUsers({
         limit: pageSize + 1,
-        skip
+        skip,
+        ...(term ? { name: term } : {})
       });
       hasNextPage.value = items.length > pageSize;
       users.value = items.slice(0, pageSize);
@@ -118,6 +136,11 @@ async function fetchUsers() {
   } finally {
     loading.value = false;
   }
+}
+
+function onSearchChange() {
+  page.value = 1;
+  void fetchUsers();
 }
 
 function onPageChange(newPage: number) {

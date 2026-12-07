@@ -31,6 +31,7 @@ export interface UpdateUserPayload {
 export interface UsersQuery {
   limit?: number;
   skip?: number;
+  name?: string;
 }
 
 interface UsersResponse {
@@ -46,6 +47,10 @@ function buildQueryString(query?: UsersQuery): string {
 
   if (query?.skip !== undefined) {
     params.set("skip", String(query.skip));
+  }
+
+  if (query?.name && query.name.trim() !== "") {
+    params.set("name", query.name.trim());
   }
 
   const queryString = params.toString();
