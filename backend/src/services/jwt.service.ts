@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
-import type { UserRole } from "../database/entities/user.js"
-import UserService from "./user.service.js"
+import type { UserRole } from "../database/entities/user.ts"
+import UserService from "./user.service.ts"
 
 const userService = new UserService()
 const JWT_SECRET = process.env.JWT_SECRET ?? "testando-brunogois"

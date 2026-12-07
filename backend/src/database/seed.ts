@@ -1,13 +1,13 @@
 import bcrypt from "bcrypt"
 import { fileURLToPath } from "node:url"
-import { AppDataSource } from "./data-source.js"
-import { Category } from "./entities/category.js"
-import { Menu } from "./entities/menu.js"
-import { MenuItem } from "./entities/menuItem.js"
-import { MenuStyle } from "./entities/menuStyle.js"
-import { MenuToMenuItem } from "./entities/menuToMenuItem.js"
-import { Tag } from "./entities/tag.js"
-import { User, type UserRole } from "./entities/user.js"
+import { AppDataSource } from "./data-source.ts"
+import { Category } from "./entities/category.ts"
+import { Menu } from "./entities/menu.ts"
+import { MenuItem } from "./entities/menuItem.ts"
+import { MenuStyle } from "./entities/menuStyle.ts"
+import { MenuToMenuItem } from "./entities/menuToMenuItem.ts"
+import { Tag } from "./entities/tag.ts"
+import { User, type UserRole } from "./entities/user.ts"
 
 interface SeedUser {
     firstName: string

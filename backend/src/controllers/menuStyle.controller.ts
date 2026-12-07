@@ -1,5 +1,5 @@
-import { MenuStyle } from "../database/entities/menuStyle.js"
-import MenuStyleService from "../services/menuStyle.service.js"
+import { MenuStyle } from "../database/entities/menuStyle.ts"
+import MenuStyleService from "../services/menuStyle.service.ts"
 
 const menuStyleService = new MenuStyleService()
 

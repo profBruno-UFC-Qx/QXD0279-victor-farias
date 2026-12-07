@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express"
-import type { UserRole } from "../database/entities/user.js"
-import TokenService, { type TokenPayload } from "../services/jwt.service.js"
+import type { UserRole } from "../database/entities/user.ts"
+import TokenService, { type TokenPayload } from "../services/jwt.service.ts"
 
 const tokenService = new TokenService()
 

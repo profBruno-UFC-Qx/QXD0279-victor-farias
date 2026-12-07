@@ -1,8 +1,8 @@
 import request from "supertest"
-import app from "../src/app.js"
-import { AppDataSource } from "../src/database/data-source.js"
-import { MenuStyle } from "../src/database/entities/menuStyle.js"
-import { getAuthHeader } from "./helpers/auth.js"
+import app from "../src/app.ts"
+import { AppDataSource } from "../src/database/data-source.ts"
+import { MenuStyle } from "../src/database/entities/menuStyle.ts"
+import { getAuthHeader } from "./helpers/auth.ts"
 
 const adminAuth = getAuthHeader("admin")
 

@@ -7,15 +7,15 @@ import {
     postCategory,
     putCategoryById,
     reorderCategories,
-} from "../controllers/category.controller.js"
-import { authenticate, authorize } from "../midlewares/auth.js"
-import { validateBody, validateQuery } from "../midlewares/validate.js"
+} from "../controllers/category.controller.ts"
+import { authenticate, authorize } from "../midlewares/auth.ts"
+import { validateBody, validateQuery } from "../midlewares/validate.ts"
 import {
     categoryQuerySchema,
     createCategorySchema,
     reorderCategoriesSchema,
     updateCategorySchema,
-} from "../schemas/category.schema.js"
+} from "../schemas/category.schema.ts"
 
 const categoryRouter = Router()
 

@@ -1,4 +1,4 @@
-import { AppDataSource } from "../database/data-source.js"
-import { Category } from "../database/entities/category.js"
+import { AppDataSource } from "../database/data-source.ts"
+import { Category } from "../database/entities/category.ts"
 
 export default AppDataSource.getRepository(Category)

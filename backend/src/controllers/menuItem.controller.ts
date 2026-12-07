@@ -1,6 +1,6 @@
-import { MenuItem } from "../database/entities/menuItem.js"
-import { Tag } from "../database/entities/tag.js"
-import MenuItemService from "../services/menuItem.service.js"
+import { MenuItem } from "../database/entities/menuItem.ts"
+import { Tag } from "../database/entities/tag.ts"
+import MenuItemService from "../services/menuItem.service.ts"
 
 const menuItemService = new MenuItemService()
 

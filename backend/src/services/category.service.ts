@@ -1,8 +1,8 @@
 import type { Repository } from "typeorm"
-import { AppDataSource } from "../database/data-source.js"
-import { Category } from "../database/entities/category.js"
-import categoryRepository from "../repositories/category.repository.js"
-import type { CategoryQuery } from "../schemas/category.schema.js"
+import { AppDataSource } from "../database/data-source.ts"
+import { Category } from "../database/entities/category.ts"
+import categoryRepository from "../repositories/category.repository.ts"
+import type { CategoryQuery } from "../schemas/category.schema.ts"
 
 export default class CategoryService {
     repository: Repository<Category> = categoryRepository

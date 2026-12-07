@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToOne } from "typeorm"
-import { MenuToMenuItem } from "./menuToMenuItem.js"
-import { MenuStyle } from "./menuStyle.js"
-import type { Category } from "./category.js"
+import type { MenuToMenuItem } from "./menuToMenuItem.ts"
+import { MenuStyle } from "./menuStyle.ts"
+import type { Category } from "./category.ts"
 
 @Entity()
 export class Menu {

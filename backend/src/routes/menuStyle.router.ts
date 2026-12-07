@@ -6,10 +6,10 @@ import {
     patchMenuStyleById,
     postMenuStyle,
     putMenuStyleById,
-} from "../controllers/menuStyle.controller.js"
-import { authenticate, authorize } from "../midlewares/auth.js"
-import { validateBody } from "../midlewares/validate.js"
-import { createMenuStyleSchema, updateMenuStyleSchema } from "../schemas/menuStyle.schema.js"
+} from "../controllers/menuStyle.controller.ts"
+import { authenticate, authorize } from "../midlewares/auth.ts"
+import { validateBody } from "../midlewares/validate.ts"
+import { createMenuStyleSchema, updateMenuStyleSchema } from "../schemas/menuStyle.schema.ts"
 
 const menuStyleRouter = Router()
 

@@ -1,6 +1,6 @@
-import { Category } from "../database/entities/category.js"
-import type { Menu } from "../database/entities/menu.js"
-import CategoryService from "../services/category.service.js"
+import { Category } from "../database/entities/category.ts"
+import type { Menu } from "../database/entities/menu.ts"
+import CategoryService from "../services/category.service.ts"
 
 const categoryService = new CategoryService()
 

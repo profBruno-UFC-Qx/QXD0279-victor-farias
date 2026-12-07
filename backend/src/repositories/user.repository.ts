@@ -1,4 +1,4 @@
-import { AppDataSource } from "../database/data-source.js"
-import { User } from "../database/entities/user.js"
+import { AppDataSource } from "../database/data-source.ts"
+import { User } from "../database/entities/user.ts"
 
 export default AppDataSource.getRepository(User)

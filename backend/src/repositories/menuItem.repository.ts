@@ -1,4 +1,4 @@
-import { AppDataSource } from "../database/data-source.js"
-import { MenuItem } from "../database/entities/menuItem.js"
+import { AppDataSource } from "../database/data-source.ts"
+import { MenuItem } from "../database/entities/menuItem.ts"
 
 export default AppDataSource.getRepository(MenuItem)

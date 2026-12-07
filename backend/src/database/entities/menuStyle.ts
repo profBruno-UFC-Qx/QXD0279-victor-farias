@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm"
-import type { Menu } from "./menu.js"
+import type { Menu } from "./menu.ts"
 
 @Entity()
 export class MenuStyle {

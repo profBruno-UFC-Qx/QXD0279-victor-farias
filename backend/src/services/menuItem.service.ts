@@ -1,7 +1,7 @@
 import { Like, type Repository } from "typeorm"
-import { MenuItem } from "../database/entities/menuItem.js"
-import menuItemRepository from "../repositories/menuItem.repository.js"
-import type { MenuItemQuery } from "../schemas/menuItem.schema.js"
+import { MenuItem } from "../database/entities/menuItem.ts"
+import menuItemRepository from "../repositories/menuItem.repository.ts"
+import type { MenuItemQuery } from "../schemas/menuItem.schema.ts"
 
 export default class MenuItemService {
     repository: Repository<MenuItem> = menuItemRepository

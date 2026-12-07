@@ -6,14 +6,14 @@ import {
     patchMenuItemById,
     postMenuItem,
     putMenuItemById,
-} from "../controllers/menuItem.controller.js"
-import { authenticate, authorize } from "../midlewares/auth.js"
-import { validateBody, validateQuery } from "../midlewares/validate.js"
+} from "../controllers/menuItem.controller.ts"
+import { authenticate, authorize } from "../midlewares/auth.ts"
+import { validateBody, validateQuery } from "../midlewares/validate.ts"
 import {
     createMenuItemSchema,
     menuItemQuerySchema,
     updateMenuItemSchema,
-} from "../schemas/menuItem.schema.js"
+} from "../schemas/menuItem.schema.ts"
 
 const menuItemRouter = Router()
 

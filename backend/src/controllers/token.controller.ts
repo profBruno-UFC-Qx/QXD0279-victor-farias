@@ -1,4 +1,4 @@
-import TokenService from "../services/jwt.service.js"
+import TokenService from "../services/jwt.service.ts"
 
 const tokenService = new TokenService()
 

@@ -1,9 +1,9 @@
 import bcrypt from "bcrypt"
 import request from "supertest"
-import app from "../../src/app.js"
-import { AppDataSource } from "../../src/database/data-source.js"
-import { User, type UserRole } from "../../src/database/entities/user.js"
-import TokenService from "../../src/services/jwt.service.js"
+import app from "../../src/app.ts"
+import { AppDataSource } from "../../src/database/data-source.ts"
+import { User, type UserRole } from "../../src/database/entities/user.ts"
+import TokenService from "../../src/services/jwt.service.ts"
 
 const tokenService = new TokenService()
 

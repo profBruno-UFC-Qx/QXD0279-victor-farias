@@ -1,18 +1,16 @@
 import type { Repository } from "typeorm"
-import { MenuStyle } from "../database/entities/menuStyle.js"
-import menuStyleRepository from "../repositories/menuStyle.repository.js"
+import { MenuStyle } from "../database/entities/menuStyle.ts"
+import menuStyleRepository from "../repositories/menuStyle.repository.ts"
 
 export default class MenuStyleService {
     repository: Repository<MenuStyle> = menuStyleRepository
 
     async getMenuStyles(query: { limit?: number; skip?: number }): Promise<MenuStyle[]> {
-        const menuStyles = await this.repository.find({
-            take: query.limit,
-            skip: query.skip,
+        return this.repository.find({
+            ...(query.limit !== undefined && { take: Number(query.limit) }),
+            ...(query.skip !== undefined && { skip: Number(query.skip) }),
             relations: { menus: true },
         })
-
-        return menuStyles
     }
 
     async getMenuStyleById(id: number): Promise<MenuStyle | null> {

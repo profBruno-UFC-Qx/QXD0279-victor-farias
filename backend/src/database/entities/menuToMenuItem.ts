@@ -1,14 +1,14 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from "typeorm"
-import { Category } from "./category.js"
-import { Menu } from "./menu.js"
-import { MenuItem } from "./menuItem.js"
+import type { Category } from "./category.ts"
+import type { Menu } from "./menu.ts"
+import type { MenuItem } from "./menuItem.ts"
 
 @Entity()
 export class MenuToMenuItem {
     @PrimaryGeneratedColumn()
     id!: number
 
-    @Column()
+    @Column({ type: "float" })
     price!: number
 
     @Column({ type: "int", default: 0 })
@@ -24,7 +24,7 @@ export class MenuToMenuItem {
     })
     menu: Menu
 
-    @ManyToOne(() => Category, (category) => category.menuToMenuItems, {
+    @ManyToOne("Category", (category: Category) => category.menuToMenuItems, {
         nullable: true,
         onDelete: "SET NULL",
     })

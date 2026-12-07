@@ -1,4 +1,4 @@
-import { AppDataSource } from "../database/data-source.js"
-import { Tag } from "../database/entities/tag.js"
+import { AppDataSource } from "../database/data-source.ts"
+import { Tag } from "../database/entities/tag.ts"
 
 export default AppDataSource.getRepository(Tag)

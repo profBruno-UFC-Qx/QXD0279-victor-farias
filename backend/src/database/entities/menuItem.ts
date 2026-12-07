@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToMany, JoinTable } from "typeorm"
-import { MenuToMenuItem } from "./menuToMenuItem.js"
-import { Tag } from "./tag.js"
+import type { MenuToMenuItem } from "./menuToMenuItem.ts"
+import { Tag } from "./tag.ts"
 
 @Entity()
 export class MenuItem {
@@ -13,7 +13,7 @@ export class MenuItem {
     @Column()
     description!: string
 
-    @Column()
+    @Column({ type: "float" })
     price!: number
 
     @OneToMany("MenuToMenuItem", (menuToMenuItem: MenuToMenuItem) => menuToMenuItem.menuItem)

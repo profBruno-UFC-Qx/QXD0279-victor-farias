@@ -1,7 +1,7 @@
 import request from "supertest"
-import app from "../src/app.js"
-import { AppDataSource } from "../src/database/data-source.js"
-import { getAuthHeader } from "./helpers/auth.js"
+import app from "../src/app.ts"
+import { AppDataSource } from "../src/database/data-source.ts"
+import { getAuthHeader } from "./helpers/auth.ts"
 
 beforeAll(async () => {
     if (!AppDataSource.isInitialized) {
