@@ -1,0 +1,17 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "rewriteRelativeImportExtensions": true
+    },
+    "exclude": [
+        "node_modules",
+        "dist",
+        "test",
+        "tests",
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "oxfmt.config.ts"
+    ]
+}
