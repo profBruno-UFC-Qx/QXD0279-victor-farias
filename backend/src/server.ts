@@ -1,6 +1,6 @@
-import app from "./app.js"
-import { AppDataSource } from "./database/data-source.js"
-import { seedDatabase } from "./database/seed.js"
+import app from "./app.ts"
+import { AppDataSource } from "./database/data-source.ts"
+import { seedDatabase } from "./database/seed.ts"
 
 const PORT = 3000
 
@@ -10,6 +10,7 @@ AppDataSource.initialize()
         app.listen(PORT, () => {
             console.log("ligou!")
             console.log(`http://127.0.0.1:${PORT}`)
+            console.log(`Swagger: http://127.0.0.1:${PORT}/docs`)
         })
     })
     .catch((e) => {

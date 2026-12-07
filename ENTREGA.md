@@ -13,7 +13,7 @@
 cd backend
 yarn install
 yarn seed   # opcional: popula usuários de teste, categorias, tags, pratos e cardápios
-yarn dev    # inicia a API em http://127.0.0.1:3000 (o seed também roda automaticamente na inicialização se o banco estiver vazio)
+yarn dev    # inicia a API em http://127.0.0.1:3000 e Swagger em http://127.0.0.1:3000/docs (o seed também roda automaticamente na inicialização se o banco estiver vazio)
 ```
 
 Para executar os testes automatizados do backend:
@@ -90,6 +90,7 @@ Algumas funcionalidades previstas originalmente na proposta ampliada ([PROPOSTA.
 - TypeORM + SQLite (`better-sqlite3`)
 - Zod v4 (validação de `body` e `query`)
 - JSON Web Token (`jsonwebtoken`) + `bcrypt` (autenticação e autorização RBAC)
+- Swagger UI (`swagger-ui-express` + especificação OpenAPI 3.0 em `/docs` e `/docs.json`)
 - Jest + Supertest + SWC (testes automatizados de integração)
 - Oxfmt (formatação)
 
@@ -109,6 +110,8 @@ Algumas funcionalidades previstas originalmente na proposta ampliada ([PROPOSTA.
 
 | Método HTTP | URL | Acesso |
 | --- | --- | --- |
+| `GET` | `/docs` | Público (Swagger UI) |
+| `GET` | `/docs.json` | Público (OpenAPI 3.0 JSON) |
 | `POST` | `/token` | Público (login JWT) |
 | `GET` | `/users` | `admin` |
 | `GET` | `/users/:id` | `admin` |

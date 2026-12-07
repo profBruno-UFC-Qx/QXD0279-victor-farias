@@ -1,8 +1,8 @@
 import request from "supertest"
-import app from "../src/app.js"
-import { AppDataSource } from "../src/database/data-source.js"
-import { MenuItem } from "../src/database/entities/menuItem.js"
-import { getAuthHeader } from "./helpers/auth.js"
+import app from "../src/app.ts"
+import { AppDataSource } from "../src/database/data-source.ts"
+import { MenuItem } from "../src/database/entities/menuItem.ts"
+import { getAuthHeader } from "./helpers/auth.ts"
 
 const adminAuth = getAuthHeader("admin")
 
@@ -43,6 +43,18 @@ describe("GET /", function () {
         expect(response.headers["content-type"]).toMatch(/json/)
         expect(response.status).toEqual(200)
         expect(response.body.message).toEqual("opa mundo")
+    })
+
+    it("serves Swagger OpenAPI spec at /docs.json and UI at /docs/", async function () {
+        const specRes = await request(app).get("/docs.json")
+        expect(specRes.status).toEqual(200)
+        expect(specRes.body.openapi).toEqual("3.0.3")
+        expect(specRes.body.paths["/menus"]).toBeDefined()
+        expect(specRes.body.paths["/token"]).toBeDefined()
+
+        const uiRes = await request(app).get("/docs/")
+        expect(uiRes.status).toEqual(200)
+        expect(uiRes.headers["content-type"]).toMatch(/html/)
     })
 })
 
@@ -114,6 +126,29 @@ describe("GET /users", function () {
 
         expect(response.status).toEqual(400)
         expect(response.body.message).toEqual("Validation failed")
+    })
+
+    it("filters users by name/username/email using LIKE", async function () {
+        await request(app).post("/users").set("Authorization", adminAuth).send({
+            firstName: "Ana",
+            lastName: "Costa",
+            email: "ana@example.com",
+            username: "anacosta",
+            password: "123",
+        })
+        await request(app).post("/users").set("Authorization", adminAuth).send({
+            firstName: "Pedro",
+            lastName: "Lima",
+            email: "pedro@example.com",
+            username: "pedrolima",
+            password: "123",
+        })
+
+        const response = await request(app).get("/users?name=costa").set("Authorization", adminAuth)
+
+        expect(response.status).toEqual(200)
+        expect(response.body.users).toHaveLength(1)
+        expect(response.body.users[0].username).toEqual("anacosta")
     })
 })
 
