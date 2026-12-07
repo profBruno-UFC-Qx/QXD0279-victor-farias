@@ -83,15 +83,6 @@ export async function seedDatabase(
         return
     }
 
-    const categories = await categoryRepo.save([
-        categoryRepo.create({ name: "Entradas", position: 0 }),
-        categoryRepo.create({ name: "Pratos Principais", position: 1 }),
-        categoryRepo.create({ name: "Bebidas", position: 2 }),
-        categoryRepo.create({ name: "Sobremesas", position: 3 }),
-    ])
-
-    const [entradas, principais, bebidas, sobremesas] = categories
-
     const tags = await tagRepo.save([
         tagRepo.create({ name: "Vegetariano" }),
         tagRepo.create({ name: "Sem Glúten" }),
@@ -112,7 +103,6 @@ export async function seedDatabase(
             description:
                 "Pão italiano tostado com tomate confit, manjericão fresco e azeite extravirgem.",
             price: 26,
-            category: entradas ?? null,
             tags: vegetariano && artesanal ? [vegetariano, artesanal] : [],
         }),
         menuItemRepo.create({
@@ -120,7 +110,6 @@ export async function seedDatabase(
             description:
                 "Arroz arbóreo cremoso com mix de cogumelos frescos, parmesão e azeite trufado.",
             price: 62,
-            category: principais ?? null,
             tags:
                 vegetariano && semGluten && chefRecomenda
                     ? [vegetariano, semGluten, chefRecomenda]
@@ -131,28 +120,24 @@ export async function seedDatabase(
             description:
                 "Medalhão grelhado no ponto do chef com purê de batata baroa e legumes salteados.",
             price: 78,
-            category: principais ?? null,
             tags: semGluten && chefRecomenda ? [semGluten, chefRecomenda] : [],
         }),
         menuItemRepo.create({
             name: "Suco de Laranja Natural",
             description: "Espremido na hora, 350ml, sem adição de açúcar.",
             price: 14,
-            category: bebidas ?? null,
             tags: vegetariano && semGluten ? [vegetariano, semGluten] : [],
         }),
         menuItemRepo.create({
             name: "Limonada Suíça com Hortelã",
             description: "Refrescante limonada batida com folhas frescas de hortelã.",
             price: 16,
-            category: bebidas ?? null,
             tags: vegetariano && semGluten ? [vegetariano, semGluten] : [],
         }),
         menuItemRepo.create({
             name: "Tiramisu da Casa",
             description: "Clássico italiano com creme de mascarpone, café espresso e cacau belga.",
             price: 28,
-            category: sobremesas ?? null,
             tags: artesanal && chefRecomenda ? [artesanal, chefRecomenda] : [],
         }),
     ])
@@ -172,37 +157,70 @@ export async function seedDatabase(
         }),
     ])
 
-    const almocoLinks: MenuToMenuItem[] = []
-    const almocoItems = [bruschetta, risoto, suco, tiramisu]
-    almocoItems.forEach((item, index) => {
-        if (item && menuAlmoco) {
-            almocoLinks.push(
-                menuToMenuItemRepo.create({
-                    menu: menuAlmoco,
-                    menuItem: item,
-                    price: item.price,
-                    position: index,
-                }),
-            )
-        }
-    })
+    if (menuAlmoco) {
+        const [entradas, principais, bebidas, sobremesas] = await categoryRepo.save([
+            categoryRepo.create({ name: "Entradas", position: 0, menu: menuAlmoco }),
+            categoryRepo.create({ name: "Pratos Principais", position: 1, menu: menuAlmoco }),
+            categoryRepo.create({ name: "Bebidas", position: 2, menu: menuAlmoco }),
+            categoryRepo.create({ name: "Sobremesas", position: 3, menu: menuAlmoco }),
+        ])
 
-    const jantarLinks: MenuToMenuItem[] = []
-    const jantarItems = [bruschetta, fileMignon, risoto, limonada, tiramisu]
-    jantarItems.forEach((item, index) => {
-        if (item && menuJantar) {
-            jantarLinks.push(
-                menuToMenuItemRepo.create({
-                    menu: menuJantar,
-                    menuItem: item,
-                    price: item.price,
-                    position: index,
-                }),
-            )
-        }
-    })
+        const entries: Array<[MenuItem | undefined, Category | undefined]> = [
+            [bruschetta, entradas],
+            [risoto, principais],
+            [suco, bebidas],
+            [tiramisu, sobremesas],
+        ]
 
-    await menuToMenuItemRepo.save([...almocoLinks, ...jantarLinks])
+        const almocoLinks: MenuToMenuItem[] = []
+        entries.forEach(([item, category], index) => {
+            if (item) {
+                almocoLinks.push(
+                    menuToMenuItemRepo.create({
+                        menu: menuAlmoco,
+                        menuItem: item,
+                        category: category ?? null,
+                        price: item.price,
+                        position: index,
+                    }),
+                )
+            }
+        })
+        await menuToMenuItemRepo.save(almocoLinks)
+    }
+
+    if (menuJantar) {
+        const [entradas, principais, bebidas, sobremesas] = await categoryRepo.save([
+            categoryRepo.create({ name: "Entradas", position: 0, menu: menuJantar }),
+            categoryRepo.create({ name: "Pratos Principais", position: 1, menu: menuJantar }),
+            categoryRepo.create({ name: "Bebidas", position: 2, menu: menuJantar }),
+            categoryRepo.create({ name: "Sobremesas", position: 3, menu: menuJantar }),
+        ])
+
+        const entries: Array<[MenuItem | undefined, Category | undefined]> = [
+            [bruschetta, entradas],
+            [fileMignon, principais],
+            [risoto, principais],
+            [limonada, bebidas],
+            [tiramisu, sobremesas],
+        ]
+
+        const jantarLinks: MenuToMenuItem[] = []
+        entries.forEach(([item, category], index) => {
+            if (item) {
+                jantarLinks.push(
+                    menuToMenuItemRepo.create({
+                        menu: menuJantar,
+                        menuItem: item,
+                        category: category ?? null,
+                        price: item.price,
+                        position: index,
+                    }),
+                )
+            }
+        })
+        await menuToMenuItemRepo.save(jantarLinks)
+    }
 }
 
 const isDirectExecution = process.argv[1] === fileURLToPath(import.meta.url)

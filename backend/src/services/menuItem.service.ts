@@ -11,10 +11,10 @@ export default class MenuItemService {
 
         return this.repository.find({
             where: {
-                ...(query.categoryId && { category: { id: query.categoryId } }),
+                ...(query.tagId && { tags: { id: query.tagId } }),
                 ...(searchTerm && { name: Like(`%${searchTerm}%`) }),
             },
-            relations: { tags: true, category: true },
+            relations: { tags: true },
             ...(query.limit !== undefined && { take: query.limit }),
             ...(query.skip !== undefined && { skip: query.skip }),
         })
@@ -23,7 +23,7 @@ export default class MenuItemService {
     async getMenuItemById(id: number): Promise<MenuItem | null> {
         const menuItem = await this.repository.findOne({
             where: { id },
-            relations: { tags: true, category: true },
+            relations: { tags: true },
         })
 
         if (menuItem === null) return null
@@ -36,6 +36,7 @@ export default class MenuItemService {
 
         return menuItemDB
     }
+
     async putMenuItemById(id: number, menuItem: MenuItem): Promise<MenuItem | null> {
         const menuItemDB = await this.repository.findOneBy({ id: id })
 
@@ -51,7 +52,7 @@ export default class MenuItemService {
     async patchMenuItemById(id: number, menuItem: any): Promise<MenuItem | null> {
         const menuItemDB = await this.repository.findOne({
             where: { id },
-            relations: { tags: true, category: true },
+            relations: { tags: true },
         })
 
         if (menuItemDB === null) return null

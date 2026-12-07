@@ -117,6 +117,25 @@ export async function getMenuItemFromMenu(req: any, res: any) {
     return res.status(200).json({ menu })
 }
 
+export async function patchMenuItemInMenu(req: any, res: any) {
+    try {
+        const updated = await menuService.patchMenuItemInMenu(
+            Number(req.params.menuId),
+            Number(req.params.itemId),
+            req.body,
+        )
+
+        if (updated === null) {
+            return res.status(404).json({ message: "MenuItem not found in menu" })
+        }
+
+        return res.status(200).json(updated)
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
+}
+
 export async function deleteMenuItemFromMenu(req: any, res: any) {
     try {
         const result = await menuService.deleteMenuItemFromMenu(

@@ -6,6 +6,7 @@ import {
     getMenuItemFromMenu,
     getMenus,
     patchMenuById,
+    patchMenuItemInMenu,
     postMenu,
     postMenuItemToMenu,
     putMenuById,
@@ -17,6 +18,7 @@ import {
     addMenuItemsSchema,
     createMenuSchema,
     reorderMenuSchema,
+    updateMenuItemInMenuSchema,
     updateMenuSchema,
 } from "../schemas/menu.schema.js"
 
@@ -62,6 +64,13 @@ menuRouter.post(
     postMenuItemToMenu,
 )
 menuRouter.get("/:menuId/items/:itemId", getMenuItemFromMenu)
+menuRouter.patch(
+    "/:menuId/items/:itemId",
+    authenticate,
+    authorize("admin", "moderator"),
+    validateBody(updateMenuItemInMenuSchema),
+    patchMenuItemInMenu,
+)
 menuRouter.delete(
     "/:menuId/items/:itemId",
     authenticate,

@@ -31,11 +31,6 @@ const routes: RouteRecordRaw[] = [
         meta: { requiresAuth: true, roles: ["admin", "moderator"] }
       },
       {
-        path: "categories",
-        component: () => import("@/pages/Categories.vue"),
-        meta: { requiresAuth: true, roles: ["admin", "moderator"] }
-      },
-      {
         path: "menuItems",
         component: () => import("@/pages/MenuItems.vue"),
         meta: { requiresAuth: true, roles: ["admin", "moderator", "kitchen"] }

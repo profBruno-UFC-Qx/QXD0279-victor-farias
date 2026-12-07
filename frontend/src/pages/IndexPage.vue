@@ -144,7 +144,7 @@
               Pratos Disponíveis
             </div>
             <div class="text-caption text-grey-7">
-              Filtre por categoria ou pesquise pelo nome do prato
+              Filtre por tag ou pesquise pelo nome do prato
             </div>
           </div>
           <q-badge color="secondary" outline class="q-pa-xs q-px-sm">
@@ -153,31 +153,26 @@
           </q-badge>
         </div>
 
-        <div
-          v-if="categories.length > 0"
-          class="row q-gutter-xs q-mb-md q-mt-xs"
-        >
+        <div v-if="tags.length > 0" class="row q-gutter-xs q-mb-md q-mt-xs">
           <q-chip
             clickable
-            :outline="selectedCategoryId !== null"
+            :outline="selectedTagId !== null"
             color="primary"
-            :text-color="selectedCategoryId === null ? 'white' : 'primary'"
-            @click="selectCategory(null)"
+            :text-color="selectedTagId === null ? 'white' : 'primary'"
+            @click="selectTag(null)"
           >
             Todas
           </q-chip>
           <q-chip
-            v-for="category in categories"
-            :key="category.id"
+            v-for="tag in tags"
+            :key="tag.id"
             clickable
-            :outline="selectedCategoryId !== category.id"
+            :outline="selectedTagId !== tag.id"
             color="primary"
-            :text-color="
-              selectedCategoryId === category.id ? 'white' : 'primary'
-            "
-            @click="selectCategory(category.id)"
+            :text-color="selectedTagId === tag.id ? 'white' : 'primary'"
+            @click="selectTag(tag.id)"
           >
-            {{ category.name }}
+            {{ tag.name }}
           </q-chip>
         </div>
 
@@ -218,12 +213,6 @@
                   </div>
                 </div>
 
-                <div v-if="item.category" class="q-mt-xs">
-                  <q-badge color="grey-3" text-color="grey-8">
-                    {{ item.category.name }}
-                  </q-badge>
-                </div>
-
                 <p class="text-body2 text-grey-7 q-mt-sm q-mb-none">
                   {{ item.description }}
                 </p>
@@ -257,22 +246,22 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useQuasar } from "quasar";
-import { categoryService, type Category } from "@/services/category.service";
 import { menuService, type Menu } from "@/services/menu.service";
 import {
   menuItemService,
   type MenuItem,
   type MenuItemsQuery
 } from "@/services/menuItem.service";
+import { tagService, type Tag } from "@/services/tag.service";
 
 const quasar = useQuasar();
 
 const menus = ref<Menu[]>([]);
-const categories = ref<Category[]>([]);
+const tags = ref<Tag[]>([]);
 const menuItems = ref<MenuItem[]>([]);
 
 const searchQuery = ref<string | null>("");
-const selectedCategoryId = ref<number | null>(null);
+const selectedTagId = ref<number | null>(null);
 
 const loadingMenus = ref(true);
 const loadingItems = ref(true);
@@ -313,15 +302,15 @@ function formatPrice(value: number): string {
   return Number(value).toFixed(2).replace(".", ",");
 }
 
-async function fetchMenusAndCategories() {
+async function fetchMenusAndTags() {
   loadingMenus.value = true;
   try {
-    const [menusData, categoriesData] = await Promise.all([
+    const [menusData, tagsData] = await Promise.all([
       menuService.getMenus(),
-      categoryService.getCategories()
+      tagService.getTags()
     ]);
     menus.value = menusData;
-    categories.value = categoriesData;
+    tags.value = tagsData;
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Erro ao carregar cardápios";
@@ -336,8 +325,8 @@ async function fetchMenuItems() {
   try {
     const query: MenuItemsQuery = {};
 
-    if (selectedCategoryId.value !== null) {
-      query.categoryId = selectedCategoryId.value;
+    if (selectedTagId.value !== null) {
+      query.tagId = selectedTagId.value;
     }
 
     if (searchQuery.value && searchQuery.value.trim() !== "") {
@@ -354,13 +343,13 @@ async function fetchMenuItems() {
   }
 }
 
-function selectCategory(categoryId: number | null) {
-  selectedCategoryId.value = categoryId;
+function selectTag(tagId: number | null) {
+  selectedTagId.value = tagId;
   void fetchMenuItems();
 }
 
 onMounted(() => {
-  void fetchMenusAndCategories();
+  void fetchMenusAndTags();
   void fetchMenuItems();
 });
 </script>

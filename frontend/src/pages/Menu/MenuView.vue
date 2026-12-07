@@ -88,7 +88,7 @@ const sections = computed(function (): MenuSection[] {
 
   for (const category of categories.value) {
     const categoryItems = allItems.filter(
-      item => item.menuItem.category?.id === category.id
+      item => item.category?.id === category.id
     );
     if (categoryItems.length > 0) {
       result.push({
@@ -99,7 +99,7 @@ const sections = computed(function (): MenuSection[] {
     }
   }
 
-  const uncategorized = allItems.filter(item => !item.menuItem.category);
+  const uncategorized = allItems.filter(item => !item.category);
   if (uncategorized.length > 0) {
     result.push({
       key: "uncategorized",
@@ -124,7 +124,7 @@ async function fetchMenuView() {
     const menuId = Number(route.params.id);
     const [menuData, categoriesData] = await Promise.all([
       menuService.getMenuById(menuId),
-      categoryService.getCategories()
+      categoryService.getCategories({ menuId })
     ]);
 
     menu.value = menuData;

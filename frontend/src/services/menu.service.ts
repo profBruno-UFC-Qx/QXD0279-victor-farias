@@ -8,7 +8,6 @@ export interface MenuItem {
   name: string;
   description?: string;
   price?: number;
-  category?: Category | null;
   tags?: Tag[];
 }
 
@@ -17,6 +16,7 @@ export interface MenuToMenuItem {
   price: number;
   position: number;
   menuItem: MenuItem;
+  category?: Category | null;
 }
 
 export interface Menu {
@@ -24,6 +24,7 @@ export interface Menu {
   name: string;
   menu_date: string;
   menuToMenuItems?: MenuToMenuItem[];
+  categories?: Category[];
   menuStyle?: MenuStyle | null;
 }
 
@@ -36,6 +37,12 @@ export interface MenuPayload {
 export interface AddMenuItemPayload {
   id: number;
   price: number;
+  categoryId?: number | null;
+}
+
+export interface UpdateMenuItemInMenuPayload {
+  price?: number;
+  categoryId?: number | null;
 }
 
 interface MenusResponse {
@@ -113,6 +120,21 @@ export async function addItemsToMenu(
   });
 }
 
+export async function updateMenuItemInMenu(
+  menuId: number,
+  itemId: number,
+  payload: UpdateMenuItemInMenuPayload
+): Promise<MenuToMenuItem> {
+  return await apiRequest<MenuToMenuItem>(
+    API_ENDPOINTS.menus.itemById(menuId, itemId),
+    {
+      method: "PATCH",
+      body: payload,
+      errorMessage: "Erro ao atualizar item no cardápio"
+    }
+  );
+}
+
 export async function removeItemFromMenu(
   menuId: number,
   itemId: number
@@ -145,6 +167,7 @@ export const menuService = {
   patchMenu,
   deleteMenu,
   addItemsToMenu,
+  updateMenuItemInMenu,
   removeItemFromMenu,
   reorderMenuItems
 };

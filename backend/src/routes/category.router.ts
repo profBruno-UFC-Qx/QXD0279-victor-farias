@@ -9,8 +9,9 @@ import {
     reorderCategories,
 } from "../controllers/category.controller.js"
 import { authenticate, authorize } from "../midlewares/auth.js"
-import { validateBody } from "../midlewares/validate.js"
+import { validateBody, validateQuery } from "../midlewares/validate.js"
 import {
+    categoryQuerySchema,
     createCategorySchema,
     reorderCategoriesSchema,
     updateCategorySchema,
@@ -18,7 +19,7 @@ import {
 
 const categoryRouter = Router()
 
-categoryRouter.get("/", getCategories)
+categoryRouter.get("/", validateQuery(categoryQuerySchema), getCategories)
 categoryRouter.patch(
     "/reorder",
     authenticate,

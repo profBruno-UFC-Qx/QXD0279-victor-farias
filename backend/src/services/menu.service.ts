@@ -1,10 +1,10 @@
-import { In, type FindOptionsRelations } from "typeorm"
+import { In, type FindOptionsRelations, type Repository } from "typeorm"
 import { AppDataSource } from "../database/data-source.js"
+import type { Category } from "../database/entities/category.js"
 import { Menu } from "../database/entities/menu.js"
 import { MenuItem } from "../database/entities/menuItem.js"
 import { MenuToMenuItem } from "../database/entities/menuToMenuItem.js"
 import menuRepository from "../repositories/menu.repository.js"
-import type { Repository } from "typeorm"
 import menuToMenuItemRepository from "../repositories/menuToMenuItem.repository.js"
 
 export default class MenuService {
@@ -16,10 +16,14 @@ export default class MenuService {
             take: query.limit,
             skip: query.skip,
             relations: {
-                menuToMenuItems: { menuItem: { category: true, tags: true } },
+                menuToMenuItems: { menuItem: { tags: true }, category: true },
+                categories: true,
                 menuStyle: true,
             },
-            order: { menuToMenuItems: { position: "ASC" } },
+            order: {
+                menuToMenuItems: { position: "ASC" },
+                categories: { position: "ASC", id: "ASC" },
+            },
         })
 
         return menus
@@ -29,10 +33,14 @@ export default class MenuService {
         const menu = await this.repository.findOne({
             where: { id },
             relations: {
-                menuToMenuItems: { menuItem: { category: true, tags: true } },
+                menuToMenuItems: { menuItem: { tags: true }, category: true },
+                categories: true,
                 menuStyle: true,
             },
-            order: { menuToMenuItems: { position: "ASC" } },
+            order: {
+                menuToMenuItems: { position: "ASC" },
+                categories: { position: "ASC", id: "ASC" },
+            },
         })
 
         return menu
@@ -74,7 +82,10 @@ export default class MenuService {
         return result.affected !== 0
     }
 
-    async postMenuItemToMenu(menuId: number, menuItems: MenuItem[]) {
+    async postMenuItemToMenu(
+        menuId: number,
+        menuItems: { id: number; price: number; categoryId?: number | null }[],
+    ) {
         const menu = await this.repository.findOneBy({ id: menuId })
 
         if (!menu) return null
@@ -88,13 +99,16 @@ export default class MenuService {
         })
         const startPosition = existingItems.length > 0 ? existingItems[0]!.position + 1 : 0
 
-        const menuItemsP = menuItems.map((el: any, index: number) => {
+        const menuItemsP = menuItems.map((el, index: number) => {
             const menuToMenuItem = new MenuToMenuItem()
 
             menuToMenuItem.price = el.price
             menuToMenuItem.position = startPosition + index
             menuToMenuItem.menu = menu
             menuToMenuItem.menuItem = { id: Number(el.id) } as MenuItem
+            menuToMenuItem.category = el.categoryId
+                ? ({ id: Number(el.categoryId) } as Category)
+                : null
 
             return menuToMenuItem
         })
@@ -105,9 +119,10 @@ export default class MenuService {
             relations: {
                 menu: true,
                 menuItem: { tags: true },
+                category: true,
             } as FindOptionsRelations<MenuToMenuItem>,
             where: {
-                id: In(menuToMenuItemSaved.map((el: any) => el.id)),
+                id: In(menuToMenuItemSaved.map((el) => el.id)),
             },
         })
 
@@ -117,11 +132,44 @@ export default class MenuService {
     async getMenuItemFromMenu(id: number) {
         const menu = await this.repository.findOne({
             where: { id },
-            relations: { menuToMenuItems: true },
+            relations: { menuToMenuItems: { category: true } },
             order: { menuToMenuItems: { position: "ASC" } },
         })
 
         return menu
+    }
+
+    async patchMenuItemInMenu(
+        menuId: number,
+        itemId: number,
+        payload: { price?: number; categoryId?: number | null },
+    ): Promise<MenuToMenuItem | null> {
+        const item = await this.repositoryMenuToMenuItem.findOne({
+            where: [
+                { id: itemId, menu: { id: menuId } },
+                { menuItem: { id: itemId }, menu: { id: menuId } },
+            ],
+            relations: { menuItem: { tags: true }, category: true },
+        })
+
+        if (!item) return null
+
+        if (payload.price !== undefined) {
+            item.price = payload.price
+        }
+
+        if (payload.categoryId !== undefined) {
+            item.category = payload.categoryId
+                ? ({ id: Number(payload.categoryId) } as Category)
+                : null
+        }
+
+        await this.repositoryMenuToMenuItem.save(item)
+
+        return this.repositoryMenuToMenuItem.findOne({
+            where: { id: item.id },
+            relations: { menuItem: { tags: true }, category: true },
+        })
     }
 
     async deleteMenuItemFromMenu(menuId: number, itemId: number): Promise<boolean> {

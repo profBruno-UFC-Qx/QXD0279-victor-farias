@@ -1,5 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm"
-import type { MenuItem } from "./menuItem.js"
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToOne } from "typeorm"
+import type { Menu } from "./menu.js"
+import type { MenuToMenuItem } from "./menuToMenuItem.js"
 
 @Entity()
 export class Category {
@@ -12,6 +13,12 @@ export class Category {
     @Column({ type: "int", default: 0 })
     position!: number
 
-    @OneToMany("MenuItem", (menuItem: MenuItem) => menuItem.category)
-    menuItems!: MenuItem[]
+    @ManyToOne("Menu", (menu: Menu) => menu.categories, {
+        nullable: true,
+        onDelete: "CASCADE",
+    })
+    menu!: Menu | null
+
+    @OneToMany("MenuToMenuItem", (menuToMenuItem: MenuToMenuItem) => menuToMenuItem.category)
+    menuToMenuItems!: MenuToMenuItem[]
 }

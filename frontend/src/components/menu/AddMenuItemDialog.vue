@@ -90,7 +90,6 @@ function onSelectItem(id: number | null) {
   const found = props.availableItems.find(item => item.id === id);
   if (found) {
     price.value = found.price;
-    categoryId.value = found.category ? found.category.id : null;
   }
 }
 

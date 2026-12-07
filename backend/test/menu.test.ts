@@ -84,6 +84,7 @@ describe("POST /menus", function () {
             name: "test",
             menu_date: "2020-05-02",
             menuToMenuItems: [],
+            categories: [],
             menuStyle: null,
         })
     })
@@ -102,6 +103,7 @@ describe("POST /menus", function () {
                     name: "test",
                     menu_date: "2020-05-02",
                     menuToMenuItems: [],
+                    categories: [],
                     menuStyle: null,
                 },
             ],
@@ -178,6 +180,7 @@ describe("PATCH /menus/:id", function () {
             name: "testa",
             menu_date: "2020-05-02",
             menuToMenuItems: [],
+            categories: [],
             menuStyle: null,
         })
     })
@@ -213,6 +216,7 @@ describe("POST /menus/:id/items", function () {
                 },
                 price: 5,
                 position: 0,
+                category: null,
             },
         ])
     })

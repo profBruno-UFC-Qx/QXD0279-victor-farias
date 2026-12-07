@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToOne } from "typeorm"
 import { MenuToMenuItem } from "./menuToMenuItem.js"
 import { MenuStyle } from "./menuStyle.js"
+import type { Category } from "./category.js"
 
 @Entity()
 export class Menu {
@@ -17,6 +18,9 @@ export class Menu {
         cascade: true,
     })
     menuToMenuItems!: MenuToMenuItem[]
+
+    @OneToMany("Category", (category: Category) => category.menu)
+    categories!: Category[]
 
     @ManyToOne(() => MenuStyle, (menuStyle) => menuStyle.menus, {
         nullable: true,

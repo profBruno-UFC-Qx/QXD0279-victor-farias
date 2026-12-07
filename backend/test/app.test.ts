@@ -149,6 +149,34 @@ describe("GET /menuItems", function () {
         expect(searchAliasResponse.body.menuItems[0].name).toEqual("Pizza Calabresa")
     })
 
+    it("filters menuItems by tagId", async function () {
+        const tagRes = await request(app)
+            .post("/tags")
+            .set("Authorization", adminAuth)
+            .send({ name: "Vegetariano" })
+        expect(tagRes.status).toEqual(201)
+
+        await request(app)
+            .post("/menuItems")
+            .set("Authorization", adminAuth)
+            .send({
+                name: "Salada Caesar",
+                description: "Folhas frescas",
+                price: 25,
+                tags: [tagRes.body.id],
+            })
+        await request(app).post("/menuItems").set("Authorization", adminAuth).send({
+            name: "Picanha na Brasa",
+            description: "Corte nobre",
+            price: 75,
+        })
+
+        const filtered = await request(app).get(`/menuItems?tagId=${tagRes.body.id}`)
+        expect(filtered.status).toEqual(200)
+        expect(filtered.body.menuItems).toHaveLength(1)
+        expect(filtered.body.menuItems[0].name).toEqual("Salada Caesar")
+    })
+
     it("returns 400 when query params are invalid", async function () {
         const response = await request(app).get("/menuItems?limit=abc")
 
@@ -191,7 +219,6 @@ describe("POST /menuItems", function () {
             description: "test",
             price: 2,
             tags: [],
-            category: null,
         })
     })
 
@@ -210,7 +237,6 @@ describe("POST /menuItems", function () {
                     description: "test",
                     price: 2,
                     tags: [],
-                    category: null,
                 },
             ],
         })
@@ -246,7 +272,6 @@ describe("PATCH /menuItems/:id", function () {
             description: "test",
             price: 5,
             tags: [],
-            category: null,
         })
 
         expect(responseGet.status).toEqual(200)
@@ -257,7 +282,6 @@ describe("PATCH /menuItems/:id", function () {
             description: "test",
             price: 5,
             tags: [],
-            category: null,
         })
     })
 })

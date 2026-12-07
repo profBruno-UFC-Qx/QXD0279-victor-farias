@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm"
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from "typeorm"
+import { Category } from "./category.js"
 import { Menu } from "./menu.js"
 import { MenuItem } from "./menuItem.js"
 
@@ -22,4 +23,10 @@ export class MenuToMenuItem {
         onDelete: "CASCADE",
     })
     menu: Menu
+
+    @ManyToOne(() => Category, (category) => category.menuToMenuItems, {
+        nullable: true,
+        onDelete: "SET NULL",
+    })
+    category!: Category | null
 }

@@ -121,12 +121,6 @@ const managementLinks: RoleLink[] = [
     roles: ["admin", "moderator"]
   },
   {
-    label: "Categorias",
-    icon: "category",
-    link: "/categories",
-    roles: ["admin", "moderator"]
-  },
-  {
     label: "Itens do Cardápio",
     icon: "fastfood",
     link: "/menuItems",

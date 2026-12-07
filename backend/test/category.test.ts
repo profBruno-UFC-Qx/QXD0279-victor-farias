@@ -68,13 +68,18 @@ describe("Categories CRUD", function () {
         expect(response.status).toEqual(400)
     })
 
-    it("GET /categories/:id returns category with menuItems", async function () {
+    it("GET /categories/:id returns category with menuToMenuItems", async function () {
         await createCategory("Bebidas", 0)
 
         const response = await request(app).get("/categories/1")
 
         expect(response.status).toEqual(200)
-        expect(response.body).toEqual({ id: 1, name: "Bebidas", position: 0, menuItems: [] })
+        expect(response.body).toEqual({
+            id: 1,
+            name: "Bebidas",
+            position: 0,
+            menuToMenuItems: [],
+        })
     })
 
     it("PATCH /categories/:id updates category name and position", async function () {
@@ -144,32 +149,55 @@ describe("Categories CRUD", function () {
         expect(duplicateRes.status).toEqual(400)
     })
 
-    it("links MenuItem to Category and filters by categoryId", async function () {
-        const bebidas = await createCategory("Bebidas", 0)
-        const massas = await createCategory("Massas", 1)
+    it("creates categories per menu and links category to MenuToMenuItem", async function () {
+        const menuRes = await request(app)
+            .post("/menus")
+            .set("Authorization", adminAuth)
+            .send({ name: "Almoço", menu_date: "2026-12-06" })
+        expect(menuRes.status).toEqual(201)
+        const menuId = menuRes.body.id
+
+        const bebidas = await request(app)
+            .post("/categories")
+            .set("Authorization", adminAuth)
+            .send({ name: "Bebidas", menuId })
+        const massas = await request(app)
+            .post("/categories")
+            .set("Authorization", adminAuth)
+            .send({ name: "Massas", menuId })
+        expect(bebidas.status).toEqual(201)
+        expect(massas.status).toEqual(201)
+
+        const byMenu = await request(app).get(`/categories?menuId=${menuId}`)
+        expect(byMenu.status).toEqual(200)
+        expect(byMenu.body.categories.map((c: any) => c.name)).toEqual(["Bebidas", "Massas"])
 
         const item1 = await request(app).post("/menuItems").set("Authorization", adminAuth).send({
             name: "Suco de Laranja",
             description: "Natural",
             price: 12,
-            categoryId: bebidas.id,
         })
         expect(item1.status).toEqual(201)
 
-        await request(app).post("/menuItems").set("Authorization", adminAuth).send({
-            name: "Lasanha",
-            description: "Bolonhesa",
-            price: 35,
-            categoryId: massas.id,
+        const added = await request(app)
+            .post(`/menus/${menuId}/items`)
+            .set("Authorization", adminAuth)
+            .send({
+                menuItems: [{ id: item1.body.id, price: 14, categoryId: bebidas.body.id }],
+            })
+        expect(added.status).toEqual(201)
+        expect(added.body[0].category).toEqual({
+            id: bebidas.body.id,
+            name: "Bebidas",
+            position: 0,
         })
 
-        const getById = await request(app).get(`/menuItems/${item1.body.id}`)
-        expect(getById.status).toEqual(200)
-        expect(getById.body.category).toEqual({ id: bebidas.id, name: "Bebidas", position: 0 })
-
-        const filtered = await request(app).get(`/menuItems?categoryId=${massas.id}`)
-        expect(filtered.status).toEqual(200)
-        expect(filtered.body.menuItems).toHaveLength(1)
-        expect(filtered.body.menuItems[0].name).toEqual("Lasanha")
+        const updated = await request(app)
+            .patch(`/menus/${menuId}/items/${added.body[0].id}`)
+            .set("Authorization", adminAuth)
+            .send({ categoryId: massas.body.id, price: 15 })
+        expect(updated.status).toEqual(200)
+        expect(updated.body.category.id).toEqual(massas.body.id)
+        expect(updated.body.price).toEqual(15)
     })
 })

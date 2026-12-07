@@ -1,5 +1,4 @@
 import { API_ENDPOINTS, apiRequest } from "./api";
-import type { Category } from "./category.service";
 import type { Tag } from "./tag.service";
 
 export interface MenuItem {
@@ -8,7 +7,6 @@ export interface MenuItem {
   description: string;
   price: number;
   tags?: Tag[];
-  category?: Category | null;
 }
 
 export interface MenuItemPayload {
@@ -16,13 +14,12 @@ export interface MenuItemPayload {
   description: string;
   price: number;
   tags?: number[];
-  categoryId?: number | null;
 }
 
 export interface MenuItemsQuery {
   limit?: number;
   skip?: number;
-  categoryId?: number;
+  tagId?: number;
   name?: string;
 }
 
@@ -41,8 +38,8 @@ function buildQueryString(query?: MenuItemsQuery): string {
     params.set("skip", String(query.skip));
   }
 
-  if (query?.categoryId !== undefined) {
-    params.set("categoryId", String(query.categoryId));
+  if (query?.tagId !== undefined) {
+    params.set("tagId", String(query.tagId));
   }
 
   if (query?.name && query.name.trim() !== "") {

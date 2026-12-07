@@ -24,18 +24,6 @@
           label="Preço"
         />
         <q-select
-          v-if="availableCategories.length > 0"
-          filled
-          clearable
-          v-model="form.categoryId"
-          :options="availableCategories"
-          option-value="id"
-          option-label="name"
-          emit-value
-          map-options
-          label="Categoria"
-        />
-        <q-select
           v-if="availableTags.length > 0"
           filled
           v-model="form.tags"
@@ -66,7 +54,6 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { Category } from "@/services/category.service";
 import type { MenuItem, MenuItemPayload } from "@/services/menuItem.service";
 import type { Tag } from "@/services/tag.service";
 
@@ -76,7 +63,6 @@ const props = defineProps<{
   loading: boolean;
   menuItem: MenuItem | null;
   availableTags: Tag[];
-  availableCategories: Category[];
 }>();
 
 const emit = defineEmits<{
@@ -89,8 +75,7 @@ const form = ref<MenuItemPayload>({
   name: "",
   description: "",
   price: 0,
-  tags: [],
-  categoryId: null
+  tags: []
 });
 
 function populateForm() {
@@ -99,16 +84,14 @@ function populateForm() {
       name: props.menuItem.name,
       description: props.menuItem.description,
       price: props.menuItem.price,
-      tags: props.menuItem.tags ? props.menuItem.tags.map(t => t.id) : [],
-      categoryId: props.menuItem.category ? props.menuItem.category.id : null
+      tags: props.menuItem.tags ? props.menuItem.tags.map(t => t.id) : []
     };
   } else {
     form.value = {
       name: "",
       description: "",
       price: 0,
-      tags: [],
-      categoryId: null
+      tags: []
     };
   }
 }

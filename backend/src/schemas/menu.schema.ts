@@ -14,9 +14,15 @@ export const addMenuItemsSchema = z.object({
             z.object({
                 id: z.number().int().positive(),
                 price: z.number().nonnegative(),
+                categoryId: z.number().int().positive().nullable().optional(),
             }),
         )
         .min(1),
+})
+
+export const updateMenuItemInMenuSchema = z.object({
+    price: z.number().nonnegative().optional(),
+    categoryId: z.number().int().positive().nullable().optional(),
 })
 
 export const reorderMenuSchema = z.object({

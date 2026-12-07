@@ -68,7 +68,6 @@
       :loading="isSavingItem"
       :menu-item="selectedItem"
       :available-tags="tags"
-      :available-categories="categories"
       @submit="saveEditedItem"
     />
 
@@ -145,11 +144,11 @@ const isSavingStyle = ref(false);
 const items = computed(() => menu.value?.menuToMenuItems ?? []);
 
 const uncategorizedItems = computed(() =>
-  items.value.filter(item => !item.menuItem.category)
+  items.value.filter(item => !item.category)
 );
 
 function getItemsByCategory(categoryId: number): MenuToMenuItem[] {
-  return items.value.filter(item => item.menuItem.category?.id === categoryId);
+  return items.value.filter(item => item.category?.id === categoryId);
 }
 
 function getMenuId(): number {
@@ -206,7 +205,9 @@ async function fetchAvailableItems() {
 
 async function fetchCategories() {
   try {
-    categories.value = await categoryService.getCategories();
+    categories.value = await categoryService.getCategories({
+      menuId: getMenuId()
+    });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Erro ao buscar categorias";
@@ -364,13 +365,12 @@ async function addItem(payload: AddMenuItemSubmit) {
   } else {
     isSubmitting.value = true;
     try {
-      if (payload.categoryId !== null) {
-        await menuItemService.patchMenuItem(payload.id, {
-          categoryId: payload.categoryId
-        });
-      }
       await menuService.addItemsToMenu(getMenuId(), [
-        { id: payload.id, price: payload.price }
+        {
+          id: payload.id,
+          price: payload.price,
+          categoryId: payload.categoryId
+        }
       ]);
       quasar.notify({
         type: "positive",
@@ -394,7 +394,10 @@ async function createCategory(payload: CategoryPayload) {
   } else {
     isSavingCategory.value = true;
     try {
-      await categoryService.createCategory(payload);
+      await categoryService.createCategory({
+        ...payload,
+        menuId: getMenuId()
+      });
       quasar.notify({
         type: "positive",
         message: "Categoria criada com sucesso!"

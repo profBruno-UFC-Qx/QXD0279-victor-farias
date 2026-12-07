@@ -48,14 +48,14 @@ Ao iniciar o backend (ou executar `yarn seed`), o banco SQLite é populado autom
 
 | Papel (`role`) | Usuário (`username`) | Senha | Permissões principais |
 | --- | --- | --- | --- |
-| **Visitante (não logado)** | — | — | Acesso livre à Área Pública (`/`) com cardápios, busca de pratos por nome/categoria e visualização pública do cardápio (`/menu/:id`). |
-| **Administrador (`admin`)** | `admin` | `admin123` | Acesso total ao sistema: CRUD de usuários, exclusão de cardápios e gestão completa de cardápios, categorias, estilos, pratos e tags. |
-| **Moderador (`moderator`)** | `moderador` | `mod123` | Gestão e reordenação de cardápios, categorias, estilos, pratos e tags (sem acesso a `/users` e sem permissão para excluir cardápios). |
-| **Cozinha (`kitchen`)** | `cozinha` | `cozinha123` | Criação e edição de pratos (`menuItems`) e tags (sem permissão para excluir itens ou gerenciar usuários/cardápios/categorias). |
+| **Visitante (não logado)** | — | — | Acesso livre à Área Pública (`/`) com cardápios, busca de pratos por nome/tag e visualização pública do cardápio (`/menu/:id`). |
+| **Administrador (`admin`)** | `admin` | `admin123` | Acesso total ao sistema: CRUD de usuários, exclusão de cardápios e gestão completa de cardápios (com suas categorias e estilos), pratos e tags. |
+| **Moderador (`moderator`)** | `moderador` | `mod123` | Gestão e reordenação de cardápios (com suas categorias e estilos), pratos e tags (sem acesso a `/users` e sem permissão para excluir cardápios). |
+| **Cozinha (`kitchen`)** | `cozinha` | `cozinha123` | Criação e edição de pratos (`menuItems`) e tags (sem permissão para excluir itens ou gerenciar usuários e cardápios). |
 
 ## :robot: Uso de ferramentas de Inteligência Artificial
 
-Sim. Foram utilizadas ferramentas de IA (como assistentes de código integrados ao editor/terminal) como apoio durante o desenvolvimento para revisão de arquitetura, criação de validações com Zod, estruturação de middlewares de autenticação/autorização JWT, integração da store Pinia no frontend, escrita de testes automatizados com Jest/Supertest e revisão de tipagem TypeScript. Todas as alterações foram revisadas, testadas e validadas localmente.
+Utilizei ferramentas de IA de forma pontual para agilizar tarefas repetitivas e tirar dúvidas técnicas — principalmente na criação do script de seed para popular o banco de dados, na elaboração da documentação Swagger da API e na revisão de ajustes de tipagem (TypeScript/Zod) e testes.
 
 ## :construction: Maiores dificuldades encontradas
 
@@ -100,7 +100,7 @@ Algumas funcionalidades previstas originalmente na proposta ampliada ([PROPOSTA.
 | `User` | X | X | X | X |
 | `Menu` | X | X | X | X |
 | `MenuItem` | X | X | X | X |
-| `MenuToMenuItem` (itens do cardápio) | X | X | X (reordenação) | X |
+| `MenuToMenuItem` (itens do cardápio) | X | X | X (preço, categoria e reordenação) | X |
 | `Category` | X | X | X | X |
 | `Tag` | X | X | X | X |
 | `MenuStyle` | X | X | X | X |
@@ -125,14 +125,15 @@ Algumas funcionalidades previstas originalmente na proposta ampliada ([PROPOSTA.
 | `DELETE` | `/menus/:id` | `admin` |
 | `POST` | `/menus/:id/items` | `admin`, `moderator` |
 | `GET` | `/menus/:menuId/items/:itemId` | Público |
+| `PATCH` | `/menus/:menuId/items/:itemId` | `admin`, `moderator` |
 | `DELETE` | `/menus/:menuId/items/:itemId` | `admin`, `moderator` |
-| `GET` | `/menuItems` (suporta `?name=`, `?search=`, `?categoryId=`, `?limit=`, `?skip=`) | Público |
+| `GET` | `/menuItems` (suporta `?name=`, `?search=`, `?tagId=`, `?limit=`, `?skip=`) | Público |
 | `GET` | `/menuItems/:id` | Público |
 | `POST` | `/menuItems` | `admin`, `moderator`, `kitchen` |
 | `PUT` | `/menuItems/:id` | `admin`, `moderator`, `kitchen` |
 | `PATCH` | `/menuItems/:id` | `admin`, `moderator`, `kitchen` |
 | `DELETE` | `/menuItems/:id` | `admin`, `moderator` |
-| `GET` | `/categories` | Público |
+| `GET` | `/categories` (suporta `?menuId=`) | Público |
 | `GET` | `/categories/:id` | Público |
 | `POST` | `/categories` | `admin`, `moderator` |
 | `PUT` | `/categories/:id` | `admin`, `moderator` |

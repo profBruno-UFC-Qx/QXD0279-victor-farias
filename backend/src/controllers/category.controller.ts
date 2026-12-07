@@ -1,11 +1,12 @@
 import { Category } from "../database/entities/category.js"
+import type { Menu } from "../database/entities/menu.js"
 import CategoryService from "../services/category.service.js"
 
 const categoryService = new CategoryService()
 
 export async function getCategories(req: any, res: any) {
     try {
-        const categories = await categoryService.getCategories(req.query)
+        const categories = await categoryService.getCategories(res.locals.query)
 
         return res.json({ categories })
     } catch (e) {
@@ -34,6 +35,9 @@ export async function postCategory(req: any, res: any) {
         if (req.body.position !== undefined) {
             category.position = req.body.position
         }
+        if (req.body.menuId !== undefined) {
+            category.menu = req.body.menuId ? ({ id: Number(req.body.menuId) } as Menu) : null
+        }
 
         const categoryDB = await categoryService.postCategory(category)
 
@@ -46,7 +50,13 @@ export async function postCategory(req: any, res: any) {
 
 export async function putCategoryById(req: any, res: any) {
     try {
-        const category = await categoryService.putCategoryById(Number(req.params.id), req.body)
+        const payload = { ...req.body }
+        if (payload.menuId !== undefined) {
+            payload.menu = payload.menuId ? ({ id: Number(payload.menuId) } as Menu) : null
+            delete payload.menuId
+        }
+
+        const category = await categoryService.putCategoryById(Number(req.params.id), payload)
 
         if (category === null) return res.status(404).json({ message: "Category not found" })
 
@@ -59,7 +69,13 @@ export async function putCategoryById(req: any, res: any) {
 
 export async function patchCategoryById(req: any, res: any) {
     try {
-        const category = await categoryService.patchCategoryById(Number(req.params.id), req.body)
+        const payload = { ...req.body }
+        if (payload.menuId !== undefined) {
+            payload.menu = payload.menuId ? ({ id: Number(payload.menuId) } as Menu) : null
+            delete payload.menuId
+        }
+
+        const category = await categoryService.patchCategoryById(Number(req.params.id), payload)
 
         if (category === null) return res.status(404).json({ message: "Category not found" })
 

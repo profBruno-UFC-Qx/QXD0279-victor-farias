@@ -2,24 +2,26 @@ import type { Repository } from "typeorm"
 import { AppDataSource } from "../database/data-source.js"
 import { Category } from "../database/entities/category.js"
 import categoryRepository from "../repositories/category.repository.js"
+import type { CategoryQuery } from "../schemas/category.schema.js"
 
 export default class CategoryService {
     repository: Repository<Category> = categoryRepository
 
-    async getCategories(query: { limit?: number; skip?: number }): Promise<Category[]> {
-        const categories = await this.repository.find({
-            take: query.limit,
-            skip: query.skip,
+    async getCategories(query: CategoryQuery = {}): Promise<Category[]> {
+        return this.repository.find({
+            where: {
+                ...(query.menuId && { menu: { id: query.menuId } }),
+            },
+            ...(query.limit !== undefined && { take: query.limit }),
+            ...(query.skip !== undefined && { skip: query.skip }),
             order: { position: "ASC", id: "ASC" },
         })
-
-        return categories
     }
 
     async getCategoryById(id: number): Promise<Category | null> {
         const category = await this.repository.findOne({
             where: { id },
-            relations: { menuItems: true },
+            relations: { menuToMenuItems: { menuItem: true } },
         })
 
         return category
@@ -28,6 +30,7 @@ export default class CategoryService {
     async postCategory(category: Category): Promise<Category> {
         if (category.position === undefined) {
             const last = await this.repository.find({
+                where: category.menu ? { menu: { id: category.menu.id } } : {},
                 order: { position: "DESC" },
                 take: 1,
             })
@@ -83,6 +86,7 @@ export default class CategoryService {
         }
 
         const allCategories = await this.repository.find({
+            relations: { menu: true },
             order: { position: "ASC", id: "ASC" },
         })
         const categoryMap = new Map(allCategories.map((c) => [c.id, c]))
@@ -95,6 +99,9 @@ export default class CategoryService {
             }
         }
 
+        const firstMenuId = categoryMap.get(categoryIds[0]!)?.menu?.id ?? null
+        const scopeCategories = allCategories.filter((c) => (c.menu?.id ?? null) === firstMenuId)
+
         const updatedCategories: Category[] = []
         categoryIds.forEach((id, index) => {
             const category = categoryMap.get(id)!
@@ -103,7 +110,7 @@ export default class CategoryService {
         })
 
         let nextPosition = categoryIds.length
-        for (const category of allCategories) {
+        for (const category of scopeCategories) {
             if (!uniqueIds.has(category.id)) {
                 category.position = nextPosition++
                 updatedCategories.push(category)
@@ -114,7 +121,7 @@ export default class CategoryService {
             await manager.save(Category, updatedCategories)
         })
 
-        const categories = await this.getCategories({})
+        const categories = await this.getCategories(firstMenuId ? { menuId: firstMenuId } : {})
 
         return { status: "ok", categories }
     }

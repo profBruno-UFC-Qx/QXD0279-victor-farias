@@ -8,11 +8,13 @@ export interface Category {
 
 export interface CategoryPayload {
   name: string;
+  menuId?: number | null;
 }
 
 export interface CategoriesQuery {
   limit?: number;
   skip?: number;
+  menuId?: number;
 }
 
 interface CategoriesResponse {
@@ -28,6 +30,10 @@ function buildQueryString(query?: CategoriesQuery): string {
 
   if (query?.skip !== undefined) {
     params.set("skip", String(query.skip));
+  }
+
+  if (query?.menuId !== undefined) {
+    params.set("menuId", String(query.menuId));
   }
 
   const queryString = params.toString();
