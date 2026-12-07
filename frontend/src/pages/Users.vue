@@ -146,7 +146,8 @@ async function saveUser(payload: CreateUserPayload) {
           firstName: payload.firstName,
           lastName: payload.lastName,
           email: payload.email,
-          username: payload.username
+          username: payload.username,
+          role: payload.role
         };
         if (payload.password) {
           updatePayload.password = payload.password;

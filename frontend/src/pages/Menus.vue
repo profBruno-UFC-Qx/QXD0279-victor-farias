@@ -23,6 +23,7 @@
       >
         <MenuCard
           :menu="menu"
+          :can-delete="authStore.isAdmin"
           @view="viewMenu"
           @edit="editMenu"
           @delete="deleteMenu"
@@ -50,9 +51,11 @@ import {
   type Menu,
   type MenuPayload
 } from "@/services/menu.service";
+import { useAuthStore } from "@/stores/auth";
 
 const quasar = useQuasar();
 const router = useRouter();
+const authStore = useAuthStore();
 
 const menus = ref<Menu[]>([]);
 const loading = ref(true);

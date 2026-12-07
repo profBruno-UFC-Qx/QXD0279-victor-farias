@@ -8,16 +8,61 @@
       <q-card-section class="q-pt-none column q-gutter-y-md">
         <q-input
           filled
-          type="color"
           v-model="form.primaryColor"
           label="Cor Primária"
-        />
+          :rules="['anyColor']"
+        >
+          <template #append>
+            <q-icon name="colorize" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-color v-model="form.primaryColor" />
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+          <template #prepend>
+            <div
+              class="rounded-borders"
+              :style="{
+                width: '20px',
+                height: '20px',
+                backgroundColor: form.primaryColor
+              }"
+            />
+          </template>
+        </q-input>
+
         <q-input
           filled
-          type="color"
           v-model="form.secondaryColor"
           label="Cor Secundária"
-        />
+          :rules="['anyColor']"
+        >
+          <template #append>
+            <q-icon name="colorize" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-color v-model="form.secondaryColor" />
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+          <template #prepend>
+            <div
+              class="rounded-borders"
+              :style="{
+                width: '20px',
+                height: '20px',
+                backgroundColor: form.secondaryColor
+              }"
+            />
+          </template>
+        </q-input>
       </q-card-section>
 
       <q-card-actions align="right" class="text-primary">

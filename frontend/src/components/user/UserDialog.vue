@@ -12,6 +12,14 @@
         <q-input filled v-model="form.lastName" label="Sobrenome" />
         <q-input filled v-model="form.email" type="email" label="E-mail" />
         <q-input filled v-model="form.username" label="Nome de usuário" />
+        <q-select
+          filled
+          v-model="form.role"
+          :options="roleOptions"
+          label="Papel"
+          emit-value
+          map-options
+        />
         <q-input
           filled
           v-model="form.password"
@@ -37,6 +45,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { CreateUserPayload, User } from "@/services/user.service";
+import type { UserRole } from "@/stores/auth";
 
 const dialogOpen = defineModel<boolean>({ required: true });
 
@@ -49,6 +58,12 @@ const emit = defineEmits<{
   submit: [payload: CreateUserPayload];
 }>();
 
+const roleOptions: { label: string; value: UserRole }[] = [
+  { label: "Administrador", value: "admin" },
+  { label: "Moderador", value: "moderator" },
+  { label: "Cozinha", value: "kitchen" }
+];
+
 const isEditing = computed(() => props.user !== null);
 
 const form = ref<CreateUserPayload>({
@@ -56,7 +71,8 @@ const form = ref<CreateUserPayload>({
   lastName: "",
   email: "",
   username: "",
-  password: ""
+  password: "",
+  role: "moderator"
 });
 
 function populateForm() {
@@ -66,7 +82,8 @@ function populateForm() {
       lastName: props.user.lastName,
       email: props.user.email,
       username: props.user.username,
-      password: ""
+      password: "",
+      role: props.user.role
     };
   } else {
     form.value = {
@@ -74,7 +91,8 @@ function populateForm() {
       lastName: "",
       email: "",
       username: "",
-      password: ""
+      password: "",
+      role: "moderator"
     };
   }
 }

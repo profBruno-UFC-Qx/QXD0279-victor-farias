@@ -1,4 +1,5 @@
 import { API_ENDPOINTS, apiRequest } from "./api";
+import type { UserRole } from "@/stores/auth";
 
 export interface User {
   id: number;
@@ -6,6 +7,7 @@ export interface User {
   lastName: string;
   email: string;
   username: string;
+  role: UserRole;
 }
 
 export interface CreateUserPayload {
@@ -14,6 +16,7 @@ export interface CreateUserPayload {
   email: string;
   username: string;
   password: string;
+  role: UserRole;
 }
 
 export interface UpdateUserPayload {
@@ -22,6 +25,7 @@ export interface UpdateUserPayload {
   email: string;
   username: string;
   password?: string;
+  role?: UserRole;
 }
 
 export interface UsersQuery {
