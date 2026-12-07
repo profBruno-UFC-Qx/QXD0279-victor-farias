@@ -96,11 +96,37 @@ export async function apiRequest<T>(
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, requestInit);
 
+  const text = await response.text();
+
   if (!response.ok) {
-    throw new Error(errorMessage);
+    let serverMessage = errorMessage;
+    if (text) {
+      try {
+        const errorData = JSON.parse(text) as {
+          message?: string;
+          errors?: { path?: (string | number)[]; message?: string }[];
+        };
+        if (errorData.errors && errorData.errors.length > 0) {
+          const details = errorData.errors
+            .map(issue => {
+              const field = issue.path?.join(".");
+              return field ? `${field}: ${issue.message}` : issue.message;
+            })
+            .filter(Boolean)
+            .join("; ");
+          if (details) {
+            serverMessage = details;
+          }
+        } else if (errorData.message) {
+          serverMessage = errorData.message;
+        }
+      } catch {
+        // fallback to default errorMessage
+      }
+    }
+    throw new Error(serverMessage);
   }
 
-  const text = await response.text();
   if (!text) {
     return undefined as T;
   }
